@@ -65,6 +65,20 @@ function computeDue(items, nowMs, tz, opts) {
       }
     }
   }
+  // tareas vencidas sin hacer: un aviso agrupado cada día en las mismas franjas (00:00, 09:00, 18:00)
+  const overdue = events.filter((ev) => (ev.repeat || "none") === "none" && ev.date && ev.date < now.date && !(ev.done && ev.done[ev.date]))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  if (overdue.length) {
+    const passedOd = o.slots.filter((h) => nowL >= asMs(now.date, h));
+    if (passedOd.length) {
+      const slot = passedOd[passedOd.length - 1];
+      const ago = (ds) => { const d = Math.round((asMs(now.date, "00:00") - asMs(ds, "00:00")) / 864e5); return d === 1 ? "ayer" : `hace ${d} días`; };
+      const title = overdue.length === 1 ? `Tarea vencida: ${overdue[0].title || "sin título"}` : `Tienes ${overdue.length} tareas vencidas sin hacer`;
+      const names = overdue.slice(0, 4).map((e) => `${e.title || "Sin título"} (${ago(e.date)})`).join(" · ");
+      const body = overdue.length === 1 ? `Era para ${ago(overdue[0].date)} y aún no la has marcado como hecha.` : names + (overdue.length > 4 ? ` y ${overdue.length - 4} más` : "");
+      out.push({ key: `od:${now.date}:${slot}`, title, body, tag: `od:${now.date}:${slot}` });
+    }
+  }
   // presupuesto mensual
   const settings = items.find((x) => x.id === "settings" || x.kind === "settings") || {};
   const budget = Number(settings.budget) || 0;
@@ -80,8 +94,6 @@ function computeDue(items, nowMs, tz, opts) {
   }
   return out;
 }
-
-
 
 Deno.serve(async (req) => {
   // Se puede llamar sin clave: solo envía los avisos que ya tocan y nunca dos veces el mismo.

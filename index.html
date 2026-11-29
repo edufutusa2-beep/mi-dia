@@ -1435,6 +1435,20 @@ function checkReminders(){
       }
     });
   }
+  // tareas vencidas sin hacer: aviso agrupado cada día a las 00:00, 9:00 y 18:00 hasta que se marquen
+  const od=overdueList();
+  if(od.length){
+    const slots=[0,9,18].filter(h=>now.getHours()>=h);
+    const key="od@"+ymd(now)+"#"+slots[slots.length-1];
+    if(!firedMem[key]){
+      markFired(key);
+      const title=od.length===1?"Tarea vencida: "+(od[0].title||"sin título"):`Tienes ${od.length} tareas vencidas sin hacer`;
+      const body=od.length===1?`Era para ${lateLabel(od[0].date).toLowerCase()} y aún no la has marcado como hecha.`
+        :od.slice(0,4).map(e=>`${e.title||"Sin título"} (${lateLabel(e.date).toLowerCase()})`).join(" · ")+(od.length>4?` y ${od.length-4} más`:"");
+      if(notifState()==="granted"){try{new Notification(title,{body,tag:key})}catch(e){}}
+      toast("⏰ "+title,body,true); beep(); haptic();
+    }
+  }
 }
 setInterval(checkReminders,20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){checkReminders();scheduleRender()}});
