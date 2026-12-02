@@ -450,6 +450,32 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
 .sp-date{background:linear-gradient(120deg,var(--ink) 20%,var(--accent) 110%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sp-bar{background:var(--accent-soft)}
 .sp-bar span{background:linear-gradient(90deg,var(--btn-1),var(--btn-2))}
+/* bienvenida: tareas pendientes agrupadas en fichas desplegables */
+.splash .sp-groups{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;position:relative;display:flex;flex-direction:column;gap:10px;margin:0 -4px;padding:2px 4px 6px;scrollbar-width:none}
+.splash .sp-groups::-webkit-scrollbar{display:none}
+.splash .sp-g{padding:0;gap:0;flex:none;overflow:hidden}
+.sp-gh{appearance:none;border:0;background:none;color:inherit;font:inherit;display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sp-gh .t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sp-gh .t b{font-family:var(--display);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink)}
+.sp-gh .t small{font-size:12px;color:var(--muted)}
+.sp-gh .n{margin-left:auto;min-width:26px;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:13px;text-align:center}
+.sp-gh svg{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .3s var(--ease)}
+.sp-g.open .sp-gh svg{transform:rotate(180deg)}
+.sp-g.late{box-shadow:inset 3px 0 0 var(--bad),var(--shadow)}
+.sp-g.late .sp-gh .t b{color:var(--bad)}
+.sp-g.late .sp-gh .n{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.sp-g.late .sp-ev span{color:var(--bad);font-weight:600}
+.sp-gb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease)}
+.sp-g.open .sp-gb,.sp-groups.measure .sp-gb{grid-template-rows:1fr}
+.sp-gb > div{overflow:hidden;min-height:0;padding:0 16px}
+.sp-g.open .sp-gb > div,.sp-groups.measure .sp-gb > div{padding-bottom:8px}
+.sp-gb .sp-ev:first-child{border-top:1px solid var(--line)}
+.sp-groups.notrans .sp-gb,.sp-groups.notrans .sp-gh svg{transition:none !important}
+.sp-groups.fits .sp-gh{cursor:default}
+.sp-groups.fits .sp-gh svg{display:none}
+.splash .sp-groups.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
+.sp-none{padding:18px 16px;text-align:center;color:var(--muted);font-size:14.5px}
+@media (max-height:760px){.sp-gh{padding:10px 14px}.splash .sp-groups{gap:8px}}
 
 /* transiciones entre pestañas */
 @media (prefers-reduced-motion: no-preference){
@@ -467,11 +493,8 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
   <div class="sp-in">
     <div style="--i:0"><div class="sp-greet" id="spGreet">Hola</div><div class="sp-date" id="spDate">&nbsp;</div></div>
     <div class="sp-sum" id="spSum" style="--i:1"></div>
-    <div class="sp-card sp-late hide" id="spLate" style="--i:2"></div>
-    <div class="sp-card" id="spToday" style="--i:2"></div>
-    <div class="sp-card" id="spNext" style="--i:3"></div>
-    <div class="sp-foot" style="--i:4">
-      <div class="sp-bar" aria-hidden="true"><span></span></div>
+    <div class="sp-groups" id="spGroups" style="--i:2"></div>
+    <div class="sp-foot" style="--i:3">
       <button class="btn primary sp-go" type="button" id="spGo">Entrar</button>
     </div>
   </div>
@@ -1464,24 +1487,56 @@ function toast(title,body,sticky){
 }
 
 /* ---------- pantalla de bienvenida (5 s) ---------- */
-let splashOn=true, splashTimer=0;
+let splashOn=true, spOpen=null, spFits=true;
+const SP_CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function spDateLbl(ds){
+  const d=parseYmd(ds), y=d.getFullYear()!==new Date().getFullYear();
+  return d.toLocaleDateString("es-ES",y?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"}).replace(".","");
+}
+/* todas las tareas pendientes, repartidas por grupos en orden cronológico */
+function splashGroups(){
+  const now=new Date(), today=ymd(now), t0=parseYmd(today);
+  const diff=ds=>Math.round((parseYmd(ds)-t0)/864e5);
+  const G=[
+    {k:"y1",t:"Hace más de un año",late:1},{k:"m1",t:"Hace más de un mes",late:1},{k:"w1",t:"Hace más de una semana",late:1},
+    {k:"w0",t:"Esta última semana",late:1},{k:"ay",t:"Ayer",late:1},{k:"hoy",t:"Hoy"},{k:"man",t:"Mañana"},
+    {k:"sem",t:"Próximos 7 días"},{k:"pxs",t:"Próximas semanas"},{k:"mas",t:"Más adelante"}].map(g=>({...g,rows:[]}));
+  const by=Object.fromEntries(G.map(g=>[g.k,g]));
+  overdueList().slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>{
+    const d=-diff(e.date); const k=d<=1?"ay":d<=7?"w0":d<=31?"w1":d<=365?"m1":"y1";
+    by[k].rows.push([e,e.date,d<7?lateLabel(e.date):spDateLbl(e.date)]);
+  });
+  eventsOn(today).filter(e=>!isDone(e,today)).forEach(e=>by.hoy.rows.push([e,today,e.time||""]));
+  const fut=[];
+  all("event").filter(e=>(e.repeat||"none")==="none"&&e.date&&e.date>today&&!isDone(e,e.date)).forEach(e=>fut.push([e,e.date]));
+  const seen=new Set();
+  for(let i=1;i<=366;i++){const ds=ymd(addDays(now,i));eventsOn(ds).forEach(e=>{if((e.repeat||"none")==="none"||seen.has(e.id)||isDone(e,ds))return;seen.add(e.id);fut.push([e,ds])})}
+  fut.sort((a,b)=>a[1].localeCompare(b[1])).forEach(([e,ds])=>{
+    const d=diff(ds); const k=d===1?"man":d<=7?"sem":d<=31?"pxs":"mas";
+    const rep=(e.repeat&&e.repeat!=="none")?" · se repite":"";
+    by[k].rows.push([e,ds,(d<7?cap(parseYmd(ds).toLocaleDateString("es-ES",{weekday:"short",day:"numeric"})):spDateLbl(ds))+rep]);
+  });
+  return G.filter(g=>g.rows.length);
+}
 function renderSplash(){
   if(!splashOn||!state.ready) return;
-  const now=new Date(), today=ymd(now), hr=now.getHours();
+  const now=new Date(), hr=now.getHours();
   $("#spGreet").textContent=(hr<6?"Buenas noches":hr<14?"Buenos días":hr<21?"Buenas tardes":"Buenas noches");
   $("#spDate").textContent=cap(now.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}));
-  const row=(e,ds,right)=>`<div class="sp-ev" style="--c:${EVC[e.cat]||EVC.Personal}"><i></i><div><b>${esc(e.title)}</b><small>${esc(e.cat||"Personal")}</small></div><span>${esc(right||"")}</span></div>`;
-  const tEv=eventsOn(today).filter(e=>!isDone(e,today));
-  $("#spToday").innerHTML=`<h3>Hoy</h3>`+(tEv.length?tEv.slice(0,5).map(e=>row(e,today,e.time||"")).join("")+(tEv.length>5?`<div class="sp-empty">Y ${tEv.length-5} más…</div>`:""):`<div class="sp-empty">Nada pendiente para hoy.</div>`);
-  const seen=new Set(), nx=[];
-  for(let i=1;i<=30&&nx.length<5;i++){const ds=ymd(addDays(now,i));eventsOn(ds).forEach(e=>{if(isDone(e,ds))return;if(e.repeat&&e.repeat!=="none"){if(seen.has(e.id))return;seen.add(e.id)}if(nx.length<5)nx.push([e,ds])})}
-  $("#spNext").innerHTML=`<h3>Próximos días</h3>`+(nx.length?nx.map(([e,ds])=>row(e,ds,i18nRel(ds))).join(""):`<div class="sp-empty">No tienes nada previsto en los próximos 30 días.</div>`);
-  const od=overdueList(), odN=od.length;
-  const spl=$("#spLate"); spl.classList.toggle("hide",!odN);
-  if(odN) spl.innerHTML=`<h3>Vencidas sin hacer · ${odN}</h3>`+od.slice(0,5).map(e=>row(e,e.date,lateLabel(e.date))).join("")+(odN>5?`<div class="sp-empty">Y ${odN-5} más…</div>`:"");
-  let week=0; for(let i=0;i<7;i++){const ds=ymd(addDays(now,i));week+=eventsOn(ds).filter(e=>!isDone(e,ds)).length}
-  $("#spSum").textContent=tEv.length?`Hoy tienes ${tEv.length} ${tEv.length===1?"cosa pendiente":"cosas pendientes"} y ${week} en los próximos 7 días.`:week?`Hoy tienes el día libre. En los próximos 7 días tienes ${week} ${week===1?"cosa":"cosas"} en la agenda.`:"Tienes la agenda despejada esta semana.";
-  if(odN) $("#spSum").textContent+=` Además tienes ${odN} ${odN===1?"tarea vencida":"tareas vencidas"} sin hacer:`;
+  const row=([e,ds,right])=>`<div class="sp-ev" style="--c:${EVC[e.cat]||EVC.Personal}"><i></i><div><b>${esc(e.title||"Sin título")}</b><small>${esc(e.cat||"Personal")}</small></div><span>${esc(right||"")}</span></div>`;
+  const groups=splashGroups();
+  const nLate=groups.filter(g=>g.late).reduce((n,g)=>n+g.rows.length,0);
+  const nHoy=(groups.find(g=>g.k==="hoy")||{rows:[]}).rows.length;
+  const nFut=groups.filter(g=>!g.late&&g.k!=="hoy").reduce((n,g)=>n+g.rows.length,0);
+  const tot=nLate+nHoy+nFut;
+  const parts=[]; if(nLate)parts.push(`${nLate} ${nLate===1?"vencida":"vencidas"}`); if(nHoy)parts.push(`${nHoy} para hoy`); if(nFut)parts.push(`${nFut} ${nFut===1?"próxima":"próximas"}`);
+  const list=parts.length>1?parts.slice(0,-1).join(", ")+" y "+parts[parts.length-1]:parts[0];
+  $("#spSum").dataset.base=tot?`Tienes ${tot} ${tot===1?"tarea pendiente":"tareas pendientes"}: ${list}.`:"No tienes nada pendiente. ¡Lo llevas todo al día!";
+  $("#spSum").textContent=$("#spSum").dataset.base;
+  if(spOpen&&!groups.some(g=>g.k===spOpen)) spOpen=null;
+  $("#spGroups").innerHTML=groups.length?groups.map(g=>`<section class="sp-card sp-g${g.late?" late":""}" data-k="${g.k}">
+    <button class="sp-gh" type="button" aria-expanded="false"><span class="t"><b>${g.t}</b>${g.late?"<small>Vencidas sin hacer</small>":""}</span><span class="n">${g.rows.length}</span>${SP_CHEV}</button>
+    <div class="sp-gb"><div>${g.rows.map(row).join("")}</div></div></section>`).join(""):`<div class="sp-card sp-none">Disfruta del día ✨</div>`;
 }
 function i18nRel(ds){
   const d=Math.round((parseYmd(ds)-parseYmd(ymd(new Date())))/864e5);
@@ -1490,39 +1545,45 @@ function i18nRel(ds){
   return parseYmd(ds).toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(".","");
 }
 function closeSplash(){
-  if(!splashOn) return; splashOn=false; clearTimeout(splashTimer);
+  if(!splashOn) return; splashOn=false;
   const sp=$("#splash"); sp.classList.add("out"); document.documentElement.style.overflow="";
   if(!openScrim){document.body.classList.remove("locked");document.body.style.top=""}
   setTimeout(()=>sp.remove(),reduceMotion()?0:480);
 }
-/* que todo quepa en pantalla: si sobra contenido, se quitan filas de las listas más largas */
+/* si todas las tareas caben, se ven desplegadas; si no, cada grupo queda como ficha que se abre al tocarla */
+function spApply(){
+  const box=$("#spGroups"); if(!box) return;
+  box.classList.toggle("fits",spFits);
+  box.querySelectorAll(".sp-g").forEach(g=>{const on=spFits||g.dataset.k===spOpen;g.classList.toggle("open",on);g.querySelector(".sp-gh").setAttribute("aria-expanded",on?"true":"false")});
+  spFade(); setTimeout(spFade,400);
+}
+function spFade(){const b=$("#spGroups");if(b)b.classList.toggle("more",b.scrollTop+b.clientHeight<b.scrollHeight-4)}
 function fitSplash(){
-  const inner=$("#splash .sp-in"); if(!inner) return;
-  const over=()=>inner.scrollHeight>inner.clientHeight+1;
-  for(let guard=0;guard<30&&over();guard++){
-    const cards=[...document.querySelectorAll("#splash .sp-card:not(.hide)")].map(c=>[c,c.querySelectorAll(".sp-ev").length]).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]);
-    if(!cards.length) break;
-    const card=cards[0][0], rows=card.querySelectorAll(".sp-ev"); rows[rows.length-1].remove();
-    let more=card.querySelector(".sp-more"); if(!more){more=document.createElement("div");more.className="sp-empty sp-more";card.appendChild(more);more.dataset.n="0"}
-    more.dataset.n=String(+more.dataset.n+1); more.textContent=`Y más en la app…`;
-    card.querySelectorAll(".sp-empty:not(.sp-more)").forEach(e=>{if(/^Y \d+ más/.test(e.textContent))e.remove()});
-  }
-  // si aún no cabe: quitar los avisos «Y más…» y después el bloque de próximos días
-  if(over()) document.querySelectorAll("#splash .sp-more").forEach(e=>e.remove());
-  if(over()) $("#spNext").classList.add("hide");
-  if(over()) $("#spToday").querySelectorAll(".sp-ev").forEach((e,i)=>{if(i>0)e.remove()});
+  const box=$("#spGroups"); if(!box||!splashOn) return;
+  box.classList.add("notrans","measure");
+  spFits=box.scrollHeight<=box.clientHeight+1;
+  box.classList.remove("measure");
+  spApply(); void box.offsetHeight;
+  requestAnimationFrame(()=>box.classList.remove("notrans"));
+  const sum=$("#spSum"); if(sum&&box.querySelector(".sp-g")) sum.textContent=sum.dataset.base+(spFits?"":" Toca un grupo para ver sus tareas.");
 }
 function startSplash(){
   document.documentElement.style.overflow="hidden";
   document.body.classList.add("locked"); document.body.style.top="0px";
   const sp=$("#splash");
-  sp.addEventListener("touchmove",e=>{if(e.cancelable)e.preventDefault()},{passive:false});
-  sp.addEventListener("wheel",e=>e.preventDefault(),{passive:false});
+  // la pantalla no se desplaza; solo la lista de tareas, si es más alta que el hueco
+  const inList=e=>{const b=e.target.closest&&e.target.closest("#spGroups");return b&&b.scrollHeight>b.clientHeight+1};
+  sp.addEventListener("touchmove",e=>{if(!inList(e)&&e.cancelable)e.preventDefault()},{passive:false});
+  sp.addEventListener("wheel",e=>{if(!inList(e))e.preventDefault()},{passive:false});
   renderSplash(); requestAnimationFrame(fitSplash);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>$("#splash").classList.add("run")));
-  splashTimer=setTimeout(closeSplash,5000);
   $("#spGo").onclick=closeSplash;
-  $("#splash").addEventListener("click",e=>{if(!e.target.closest(".sp-card"))closeSplash()});
+  $("#spGroups").addEventListener("click",e=>{
+    const h=e.target.closest(".sp-gh"); if(!h||spFits) return;
+    const g=h.closest(".sp-g"), k=g.dataset.k; spOpen=spOpen===k?null:k; spApply(); haptic();
+    if(spOpen){const box=$("#spGroups");setTimeout(()=>box.scrollTo({top:Math.max(0,g.offsetTop-2),behavior:reduceMotion()?"auto":"smooth"}),reduceMotion()?0:200)}
+  });
+  $("#spGroups").addEventListener("scroll",spFade,{passive:true});
+  addEventListener("resize",()=>{if(splashOn)fitSplash()});
 }
 window.MidiaApp={
   items:()=>state.items,
