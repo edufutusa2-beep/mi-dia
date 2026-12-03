@@ -263,6 +263,8 @@ body.chrome-hidden .topbar{transform:translateY(-100%)}
 .tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow);min-width:0}
 .tile .k{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.tile .tsub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles-note{text-align:center;margin:-4px 0 -2px;font-size:12.5px}
 .tile .v{font-family:var(--display);font-size:clamp(14px,4.2vw,18px);font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- barra inferior y FAB (cristal, se ocultan) ---------- */
@@ -514,8 +516,8 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
   <!-- HOY -->
   <section class="view on" id="v-hoy" aria-label="Hoy">
     <div class="kpis" style="--i:0">
-      <div class="kpi k-in"><div class="kpi-ic">↗</div><div class="k">Ingresos del mes</div><div class="v num in" id="kIn">0 €</div><div class="delta" id="dIn"></div></div>
-      <div class="kpi k-out"><div class="kpi-ic">↘</div><div class="k">Gastos del mes</div><div class="v num out" id="kOut">0 €</div><div class="delta" id="dOut"></div></div>
+      <div class="kpi k-in"><div class="kpi-ic">↗</div><div class="k">Ingresos</div><div class="v num in" id="kIn">0 €</div><div class="delta" id="dIn"></div></div>
+      <div class="kpi k-out"><div class="kpi-ic">↘</div><div class="k">Gastos</div><div class="v num out" id="kOut">0 €</div><div class="delta" id="dOut"></div></div>
       <div class="kpi k-bal"><div class="kpi-ic">€</div><div class="k">Balance</div><div class="v num" id="kBal">0 €</div><div class="delta" id="dBal"></div></div>
       <div class="kpi k-mar"><div class="kpi-ic">%</div><div class="k">Margen</div><div class="v num" id="kMar">—</div><div class="mbar"><span id="kMarBar"></span></div></div>
     </div>
@@ -576,10 +578,11 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
       <div class="lbl" id="mLbl"></div>
       <button class="icon-btn" type="button" id="mNext" aria-label="Mes siguiente">›</button>
     </div>
+    <div class="sub tiles-note" id="fAcumNote" style="--i:1"></div>
     <div class="tiles3" style="--i:1">
-      <div class="tile"><div class="k">Ingresos</div><div class="v num in" id="fIn">0 €</div></div>
-      <div class="tile"><div class="k">Gastos</div><div class="v num out" id="fOut">0 €</div></div>
-      <div class="tile"><div class="k">Balance</div><div class="v num" id="fBal">0 €</div></div>
+      <div class="tile"><div class="k">Ingresos</div><div class="v num in" id="fIn">0 €</div><div class="tsub num" id="fInM"></div></div>
+      <div class="tile"><div class="k">Gastos</div><div class="v num out" id="fOut">0 €</div><div class="tsub num" id="fOutM"></div></div>
+      <div class="tile"><div class="k">Balance</div><div class="v num" id="fBal">0 €</div><div class="tsub num" id="fBalM"></div></div>
     </div>
     <div class="card stack" style="--i:2">
       <div class="row between"><h2>Saldo acumulado</h2><span class="sub num" id="fLineLbl"></span></div>
@@ -848,6 +851,10 @@ function renderAll(){
   justDone="";
 }
 function monthTx(y,m){return all("txn").filter(t=>{const d=parseYmd(t.date);return d.getFullYear()===y&&d.getMonth()===m})}
+/* totales acumulados: todo lo registrado hasta el final del mes indicado (no se reinicia cada mes) */
+function cumTx(y,m){const end=ymd(new Date(y,m+1,0));return all("txn").filter(t=>t.date&&t.date<=end)}
+function beforeMonthBal(y,m){const st=ymd(new Date(y,m,1));let b=0;all("txn").forEach(t=>{if(t.date&&t.date<st)b+=t.type==="in"?+t.amount||0:-(+t.amount||0)});return b}
+function firstTxDate(){let f="";all("txn").forEach(t=>{if(t.date&&(!f||t.date<f))f=t.date});return f}
 function sums(list){let i=0,o=0;list.forEach(t=>{const a=+t.amount||0;if(t.type==="in")i+=a;else o+=a});return{i,o,b:i-o}}
 function txRow(t){
   const c=CATC[t.cat]||"#8C89A8";
@@ -883,7 +890,7 @@ function lineHTML(y,m){
   const dim=new Date(y,m+1,0).getDate(); const lastDay=isCur?now.getDate():dim;
   const daily=new Array(dim+1).fill(0);
   monthTx(y,m).forEach(t=>{const d=parseYmd(t.date).getDate();if(d<=dim)daily[d]+=t.type==="in"?+t.amount||0:-(+t.amount||0)});
-  const pts=[];let run=0;for(let d=1;d<=lastDay;d++){run+=daily[d];pts.push([d,run])}
+  const pts=[];let run=beforeMonthBal(y,m);for(let d=1;d<=lastDay;d++){run+=daily[d];pts.push([d,run])}
   if(!pts.some(p=>p[1]!==0)) return {html:`<div class="empty">Registra ingresos o gastos para ver cómo evoluciona tu saldo.</div>`,end:0,ok:false};
   const W=340,H=150,PL=8,PR=10,PT=10,PB=22;
   let mn=Math.min(0,...pts.map(p=>p[1])), mx=Math.max(0,...pts.map(p=>p[1])); if(mx===mn)mx=mn+1;
@@ -893,7 +900,7 @@ function lineHTML(y,m){
   const area=path+` L${X(last[0]).toFixed(1)} ${y0.toFixed(1)} L${X(1).toFixed(1)} ${y0.toFixed(1)} Z`;
   const ticks=[1,8,15,22,dim].map(d=>`<text x="${X(d).toFixed(1)}" y="${H-6}" text-anchor="${d===1?"start":d===dim?"end":"middle"}">${d}</text>`).join("");
   const gid="g"+uid();
-  return {ok:true,end:last[1],key:path,html:`<div class="line"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo acumulado del mes">
+  return {ok:true,end:last[1],key:path,html:`<div class="line"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo acumulado">
     <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".32"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
     <line x1="${PL}" x2="${W-PR}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 4"/>
     <path d="${area}" fill="url(#${gid})"/>
@@ -991,12 +998,15 @@ function lateLabel(ds){
 }
 function renderHoy(){
   const now=new Date();
-  const s=sums(monthTx(now.getFullYear(),now.getMonth()));
-  const pm=new Date(now.getFullYear(),now.getMonth()-1,1); const sp=sums(monthTx(pm.getFullYear(),pm.getMonth()));
+  const s=sums(cumTx(now.getFullYear(),now.getMonth()));
+  const sm=sums(monthTx(now.getFullYear(),now.getMonth()));
   setMoney($("#kIn"),s.i); setMoney($("#kOut"),s.o);
   const kb=$("#kBal"); setMoney(kb,s.b,true); kb.className="v num "+(s.b>0?"in":s.b<0?"out":"");
-  deltaTxt($("#dIn"),s.i,sp.i,true); deltaTxt($("#dOut"),s.o,sp.o,false);
-  $("#dBal").className="delta"; $("#dBal").textContent=s.i||s.o?"Ingresos − gastos":"";
+  const mesTxt=(v,sg)=>v?`${sg}${eur.format(v)} este mes`:"Nada este mes";
+  $("#dIn").className="delta"+(sm.i?" up":""); $("#dIn").textContent=s.i||s.o?mesTxt(sm.i,"+"):"";
+  $("#dOut").className="delta"; $("#dOut").textContent=s.i||s.o?mesTxt(sm.o,"−"):"";
+  const f0=firstTxDate();
+  $("#dBal").className="delta"; $("#dBal").textContent=f0?"Acumulado desde "+spDateLbl(f0):"";
   const km=$("#kMar");
   if(s.i>0){const mg=s.b/s.i*100;km.textContent=(Math.round(mg*10)/10).toLocaleString("es-ES")+" %";km.className="v num "+(mg>=0?"in":"out");
     requestAnimationFrame(()=>{$("#kMarBar").style.width=Math.max(0,Math.min(100,mg))+"%"});}
@@ -1037,9 +1047,12 @@ function renderAgenda(){
 function renderFin(){
   const y=month.getFullYear(),m=month.getMonth();
   $("#mLbl").textContent=cap(month.toLocaleDateString("es-ES",{month:"long",year:"numeric"}));
-  const list=monthTx(y,m); const s=sums(list);
-  setMoney($("#fIn"),s.i); setMoney($("#fOut"),s.o);
-  const fb=$("#fBal"); setMoney(fb,s.b,true); fb.className="v num "+(s.b>0?"in":s.b<0?"out":"");
+  const list=monthTx(y,m); const s=sums(list); const c=sums(cumTx(y,m));
+  setMoney($("#fIn"),c.i); setMoney($("#fOut"),c.o);
+  const fb=$("#fBal"); setMoney(fb,c.b,true); fb.className="v num "+(c.b>0?"in":c.b<0?"out":"");
+  const sg=v=>(v>0?"+":v<0?"−":"")+eur.format(Math.abs(v));
+  $("#fInM").textContent=s.i?"Mes: +"+eur.format(s.i):"Mes: 0 €"; $("#fOutM").textContent=s.o?"Mes: −"+eur.format(s.o):"Mes: 0 €"; $("#fBalM").textContent="Mes: "+sg(s.b);
+  const f0=firstTxDate(); $("#fAcumNote").textContent=f0?`Acumulado desde ${spDateLbl(f0)} hasta fin de ${month.toLocaleDateString("es-ES",{month:"long"})}`:"";
   const ln=lineHTML(y,m);
   if(ln.key!==lastLineKey||!ln.ok){$("#fLine").innerHTML=ln.html;lastLineKey=ln.key||""}
   $("#fLineLbl").textContent=ln.ok?(ln.end>0?"+":"")+eur.format(ln.end):"";
