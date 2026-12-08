@@ -2,7 +2,7 @@
 <html lang="es" class="standalone">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,7 +24,11 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f1114);--pan:light-dark(#f3f4f6,#191c21);--pan2:light-dark(#e9ebee,#22262c);--ink:light-dark(#14161a,#eef0f3);--mute:light-dark(#5d636d,#9aa1ab);--line:light-dark(#e3e5e9,#2a2e35);--acc:light-dark(#ee3e2c,#ff5a48);--acc2:light-dark(#ffc0b7,#7a2c24);--sk:light-dark(#e2e5e9,#262a31);--mu0:light-dark(#c6cad1,#3d434d);--go:light-dark(#0f9a57,#2fd481);--go2:light-dark(#c9eed9,#1d4d36)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,a,input,select,textarea,label{touch-action:manipulation}
+input,select,textarea{font-size:16px!important}
 h1,h2,h3{font-stretch:78%;line-height:1.05;margin:0;text-wrap:balance}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -147,12 +151,50 @@ small,.mute{color:var(--mute)}
 .card.on .pick{color:var(--go)}
 .arr{display:none}
 @media(hover:hover) and (min-width:560px){.arr{display:grid;place-items:center;position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:20px;z-index:2;opacity:.85}.arr.l{left:-8px}.arr.r{right:-8px}}
+.dsum{background:var(--pan);border-radius:24px;padding:16px 18px;display:grid;gap:12px}
+.dsum .top2{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dsum .kc{font-size:clamp(40px,11vw,52px);font-weight:900;font-stretch:75%;line-height:.95;color:var(--go)}
+.dsum .kc small{font-size:16px;color:var(--mute);font-weight:700;font-stretch:90%;margin-left:4px}
+.dsum .pw{display:flex;gap:6px;flex-wrap:wrap}
+.dsum .pw span{background:var(--bg);border-radius:10px;padding:4px 10px;font-size:14px;font-weight:800;white-space:nowrap}
+.sbar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.sbar i{display:block;height:100%}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--mute)}
+.leg span{display:flex;align-items:center;gap:5px}.leg i{width:10px;height:10px;border-radius:3px}
+.mlist{display:grid;gap:10px}
+.mcard{border-radius:20px;background:var(--pan);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;overflow:hidden}
+.mbody{display:grid;grid-template-columns:auto minmax(0,1fr) 12px;gap:10px;align-items:center;text-align:left;padding:12px 4px 12px 12px}
+.mbody small{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.mbody b{display:block;font-size:16.5px;line-height:1.2;margin:1px 0 3px}
+.mbody .mm{font-size:13.5px;font-weight:700;color:var(--go)}
+.mbody>em{font-style:normal;color:var(--mute);font-size:20px}
+.mico{display:flex;padding-left:10px}
+.mico .ico{width:34px;height:34px;margin-left:-14px;border-radius:50%;box-shadow:0 0 0 2.5px var(--pan)}
+.mico .ico svg{width:26px;height:26px}
+.mico{padding-left:14px}
+.chg{border-left:1px solid var(--line);padding:0 8px;font-size:11.5px;font-weight:800;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px}
+.chg svg{color:var(--ink)}
+.chg svg{width:18px;height:18px}
+.ol h2{font-size:34px;font-weight:900;margin:4px 0 2px}
+.ol .tags{margin:14px -18px 6px}
+.olist{display:grid;gap:8px;margin-top:8px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto;border-radius:18px;border:1.5px solid var(--line);overflow:hidden}
+.orow.on{border-color:var(--go);background:color-mix(in srgb,var(--go) 7%,var(--bg))}
+.opick .mico{display:none}
+.opick{display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:12px;align-items:center;text-align:left;padding:12px 4px 12px 12px}
+.opick b{display:block;font-size:16px;line-height:1.2}
+.opick small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-top:2px}
+.opick .mm{font-size:13px;font-weight:700;color:var(--go)}
+.opick .ok2{width:26px;height:26px;border-radius:50%;border:2px solid var(--mu0);display:grid;place-items:center;color:transparent;font-weight:900;font-size:13px}
+.orow.on .ok2{background:var(--go);border-color:var(--go);color:#fff}
+.orow .mico .ico{box-shadow:0 0 0 2.5px var(--bg)}
+.orec{border-left:1px solid var(--line);padding:0 10px;font-size:13px;font-weight:800;color:var(--go);min-width:62px}
 .disc{font-size:13px;color:var(--mute);margin-top:22px}
 </style>
 <section id="v-comidas" hidden>
-  <div class="khero" id="kHero"></div>
-  <div class="tags" id="tags"></div>
-  <div id="slots"></div>
+  <div class="dsum" id="dSum"></div>
+  <div class="sec"><h3>Tu menú de hoy</h3><small>Toca para ver la receta</small></div>
+  <div class="mlist" id="slots"></div>
   <p class="disc">Menú orientativo con alimentos habituales; arroz, pasta y legumbres secas en crudo. Las opciones de cada comida tienen calorías parecidas, así que puedes cambiarlas libremente. No sustituye el consejo de un médico o nutricionista.</p>
 </section>
 
@@ -191,7 +233,7 @@ small,.mute{color:var(--mute)}
 </div>
 
 <style>
-.tabs{position:fixed;z-index:10;bottom:0;left:50%;translate:-50% 0;width:min(640px,100%);display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(12px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;z-index:10;bottom:0;left:0;right:0;margin:0 auto;max-width:640px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 8px calc(12px + env(safe-area-inset-bottom))}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;text-decoration:none;color:var(--mute);font-size:12.5px;font-weight:700;min-height:48px}
 .tabs svg{width:24px;height:24px}
 .tabs a[aria-current]{color:var(--acc)}
@@ -203,8 +245,8 @@ small,.mute{color:var(--mute)}
 </nav>
 
 <style>
-.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto}
-.sheet .in{max-width:640px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+.sheet{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet .in{max-width:640px;margin:0 auto;min-height:100dvh;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
 .ptop{display:flex;align-items:center;gap:12px;height:52px}
 .x{width:44px;height:44px;border-radius:50%;background:var(--pan);display:grid;place-items:center;flex:none}
 .x svg{width:20px;height:20px}
@@ -234,10 +276,16 @@ small,.mute{color:var(--mute)}
 .tring .big{font-size:40px}
 .tring small{font-size:12px;font-weight:700;margin-top:2px}
 .tring.pz .big{color:var(--mute)}
+#player .in{padding-bottom:0}
+#player .pinfo{padding-bottom:8px}
+#player .main{position:sticky;bottom:calc(52px + env(safe-area-inset-bottom));z-index:2;box-shadow:0 -14px 18px -6px var(--bg)}
+#player .sub{position:sticky;bottom:0;z-index:2;background:var(--bg);margin:0;padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
+@media (max-height:760px){.stage svg{max-height:30dvh}.pinfo{padding-top:10px}.pinfo h2{font-size:28px}.chips{margin:6px 0}.chips span{font-size:12px;padding:2px 8px}.tip{font-size:14.5px}.setline{margin:10px 0 8px}.big{font-size:40px}.tring{width:112px;height:112px}.tring .big{font-size:32px}.ring{width:min(52vw,200px)}.gtip{font-size:13px;padding:6px 10px}}
 .main.dark{background:var(--ink);color:var(--bg)}
 .sub{display:flex;justify-content:space-between;margin-top:6px}
 .sub button{min-height:44px;padding:0 6px;font-weight:700;color:var(--mute);font-size:15px}
 .wu{margin:14px 0 0;padding-left:22px;display:grid;gap:10px;font-size:16.5px}
+.restv,.donev{min-height:0}
 .restv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:20px 0}
 .ring{width:min(64vw,250px);aspect-ratio:1;position:relative;display:grid;place-items:center}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg}
@@ -304,6 +352,7 @@ html:not(.standalone) .sa{display:none!important}
 .rc .main{background:var(--go)}.rc .main.sel{background:var(--pan);color:var(--go)}
 .rc .alt{display:block;text-align:center;margin-top:6px;min-height:44px;width:100%;font-weight:700;color:var(--mute)}
 </style>
+<div class="sheet" id="opts" hidden><div class="in ol" id="opIn"></div></div>
 <div class="sheet" id="recipe" hidden><div class="in rc" id="rcIn"></div></div>
 <div class="sheet" id="profile" hidden><div class="in pf">
   <div class="ptop"><button class="x" data-close-profile aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div>
@@ -661,19 +710,23 @@ function vHoy(){
  $('#mealList').innerHTML=SLOTS.map(([n],i)=>{const o=MEALS[i][choice(k,i)];return`<div class="mrow${L.m[i]?' on':''}"><button class="tick" data-tm="${i}" aria-pressed="${!!L.m[i]}" aria-label="Marcar ${n}" ${fut?'disabled':''}><i>✓</i></button><button class="mt" data-rec="${i}-${choice(k,i)}" data-from="hoy"><small>${n} · ~${fmt(slotKcal(c,i))} kcal · ${REC[o.id][0]}</small><b>${o.n}</b><span class="how2">Cómo prepararlo ›</span></button></div>`}).join('');
 }
 
+const micons=o=>`<span class="mico">${o.i.filter(([a])=>!/^Aceite/.test(a)).slice(0,3).map(([a])=>icon(a)).join('')}</span>`;
+const IC_SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/></svg>';
 function vComidas(){
- const c=calc(S.profile),tk=key(today()),sc=c.kcal/2000,tot=c.pro*4+c.fat*9+c.carb*4||1,g=S.profile.goal;
- $('#hTitle').textContent='Comidas';$('#hDate').textContent='Tu menú de hoy';
- const mb=(n,v,kc)=>`<div>${n}<span>${v} g</span></div><i><u style="width:${Math.round(kc/tot*100)}%"></u></i>`;
- $('#kHero').innerHTML=`<div class="k"><b>${fmt(c.kcal)}</b><span>kcal al día</span></div><div class="mac"><div class="m">${mb('Proteína',c.pro,c.pro*4)}</div><div class="m">${mb('Hidratos',c.carb,c.carb*4)}</div><div class="m">${mb('Grasas',c.fat,c.fat*9)}</div></div><p>${g==='perder'?'Para perder grasa (≈20 % menos de lo que gastas)':g==='ganar'?'Para ganar músculo (≈10 % más de lo que gastas)':'Para mantener tu peso'} · Agua: ${dec(c.water)} L al día${c.warn?' · '+c.warn:''}</p>`;
- const mP=SLOTS.reduce((a,_,i)=>a+optMac(i,MEALS[i][choice(tk,i)],c)[1],0),pOk=mP>=c.pro*.9;
- $('#kHero').insertAdjacentHTML('beforeend',`<div class="pchk ${pOk?'ok':''}"><i>${pOk?I.ok:'!'}</i><span>Tu menú de hoy aporta <b>~${mP} g de proteína</b> de ${c.pro} g.${pOk?'':' Elige alguna opción «Alta en proteína» o añade un skyr o 250 g de queso batido.'}</span></div>`);
- $('#tags').innerHTML=[['all','Todas'],...Object.entries(TAGS)].map(([k,n])=>`<button data-tag="${k}" aria-pressed="${tagF===k}">${n}</button>`).join('');
- $('#slots').innerHTML=SLOTS.map(([n],i)=>{const ch=choice(tk,i),opts=MEALS[i].map((o,j)=>[o,j]).filter(([o,j])=>tagF==='all'||o.g===tagF||j===ch);return`<div class="slot" id="slot${i}"><div class="sec"><h3>${n}</h3><small>~${fmt(slotKcal(c,i))} kcal</small></div><div class="hsw"><button class="arr l" data-hs="-1" aria-label="Anteriores">‹</button><div class="hs">${opts.map(([o,j])=>{const s2=optScale(i,o,c),mm=optMac(i,o,c);return`<div class="card${j===ch?' on':''}"><button class="cb" data-opt="${i}-${j}" aria-pressed="${j===ch}"><span class="tg">${TAGS[o.g]} · ${REC[o.id][0]}</span><span class="mm">~${fmt(mm[0])} kcal · <b>${mm[1]} g proteína</b></span><b>${o.n}</b><ul>${o.i.map(([a,q,u])=>`<li><span>${a}</span><span>${dec(qty(q,u,s2))} ${u}</span></li>`).join('')}</ul><span class="pick">${j===ch?'✓ En tu menú de hoy':'Elegir para hoy'}</span></button><button class="how" data-rec="${i}-${j}">Cómo prepararlo</button></div>`}).join('')}</div><button class="arr r" data-hs="1" aria-label="Siguientes">›</button></div></div>`}).join('');
- document.querySelectorAll('.hs').forEach(h=>{const on=h.querySelector('.card.on');if(on)h.scrollLeft=Math.max(0,on.offsetLeft-18)});
- if(goSlot!=null){const el=$('#slot'+goSlot);goSlot=null;if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),30)}
+ const c=calc(S.profile),tk=key(today()),g=S.profile.goal;
+ $('#hTitle').textContent='Comidas';$('#hDate').textContent=g==='ganar'?'Menú para ganar músculo':g==='perder'?'Menú para perder grasa':'Menú para mantenerte';
+ const mac=SLOTS.map((_,i)=>optMac(i,MEALS[i][choice(tk,i)],c)),mP=mac.reduce((a,m)=>a+m[1],0),pOk=mP>=c.pro*.9,tot=c.pro*4+c.carb*4+c.fat*9||1;
+ const seg=(v,col)=>`<i style="width:${(v/tot*100).toFixed(1)}%;background:${col}"></i>`;
+ $('#dSum').innerHTML=`<div class="top2"><div class="kc">${fmt(c.kcal)}<small>kcal al día</small></div><div class="pw"><span>${c.pro} g proteína</span><span>${dec(c.water)} L agua</span></div></div><div class="sbar">${seg(c.pro*4,'var(--go)')}${seg(c.carb*4,'#e0a526')}${seg(c.fat*9,'#d96b4a')}</div><div class="leg"><span><i style="background:var(--go)"></i>Proteína ${c.pro} g</span><span><i style="background:#e0a526"></i>Hidratos ${c.carb} g</span><span><i style="background:#d96b4a"></i>Grasas ${c.fat} g</span></div>${c.warn?`<div class="pchk"><i>!</i><span>${c.warn}</span></div>`:''}<div class="pchk ${pOk?'ok':''}"><i>${pOk?I.ok:'!'}</i><span>${pOk?`Tu menú de hoy cubre la proteína: <b>~${mP} g</b>.`:`Tu menú aporta <b>~${mP} g</b> de proteína de ${c.pro} g. Cambia algún plato por uno «Alta en proteína».`}</span></div>`;
+ $('#slots').innerHTML=SLOTS.map(([n],i)=>{const j=choice(tk,i),o=MEALS[i][j],m=mac[i];return`<div class="mcard"><button class="mbody" data-rec="${i}-${j}">${micons(o)}<span><small>${n} · ${REC[o.id][0]}</small><b>${o.n}</b><span class="mm">${fmt(m[0])} kcal · ${m[1]} g proteína</span></span><em>›</em></button><button class="chg" data-opts="${i}" aria-label="Cambiar ${n}">${IC_SWAP}Cambiar</button></div>`}).join('');
 }
-
+let optSlot=0;
+function showOpts(i){
+ optSlot=i;const c=calc(S.profile),tk=key(today()),ch=choice(tk,i);
+ const opts=MEALS[i].map((o,j)=>[o,j]).filter(([o,j])=>tagF==='all'||o.g===tagF||j===ch);
+ $('#opIn').innerHTML=`<div class="ptop"><button class="x" data-close-opts aria-label="Cerrar">${I.x}</button></div><h2>${SLOTS[i][0]}</h2><small>Elige qué comer hoy. Todas las opciones tienen calorías parecidas.</small><div class="tags">${[['all','Todas'],...Object.entries(TAGS)].map(([k,n])=>`<button data-tag="${k}" aria-pressed="${tagF===k}">${n}</button>`).join('')}</div><div class="olist">${opts.map(([o,j])=>{const m=optMac(i,o,c);return`<div class="orow${j===ch?' on':''}"><button class="opick" data-pick="${i}-${j}" aria-pressed="${j===ch}">${micons(o)}<span><b>${o.n}</b><small>${TAGS[o.g]} · ${REC[o.id][0]}</small><span class="mm">${fmt(m[0])} kcal · ${m[1]} g proteína</span></span><span class="ok2">✓</span></button><button class="orec" data-rec="${i}-${j}">Receta</button></div>`}).join('')}</div>`;
+ openSheet('opts',true);
+}
 function streak(){let n=0,d=today();if(!peek(key(d)).w)d.setDate(d.getDate()-1);for(let i=0;i<400;i++){const k=key(d);if(planFor(di(d)).s.length){if(peek(k).w)n++;else break}else if(peek(k).w)n++;d.setDate(d.getDate()-1)}return n}
 function vProgreso(){
  $('#hTitle').textContent='Progreso';$('#hDate').textContent='Lo que vas cumpliendo';
@@ -817,6 +870,7 @@ const saveDay=k=>{const L=S.logs[k];if(L.w&&!L.n)L.n=planFor(di(fromKey(k))).n;i
 
 document.addEventListener('click',e=>{
  const g=s=>e.target.closest(s);let b;
+ if(b=g('#tabs a')){if(b.getAttribute('href')==='#'+route()){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}return}
  if(b=g('[data-pl]'))return plAction(b.dataset.pl);
  if(g('[data-profile]')){vPerfil();$('#pOk').textContent='';openSheet('profile',true);return}
  if(b=g('[data-bk]')){const a=b.dataset.bk;
@@ -835,11 +889,12 @@ document.addEventListener('click',e=>{
  if(b=g('[data-shop]')){shop=b.dataset.shop;try{localStorage.setItem('rutina-shop',shop)}catch(e){}const st=$('#recipe').scrollTop;showRecipe(...lastRec);$('#recipe').scrollTop=st;return}
  if(b=g('[data-copy]')){const[i,j]=b.dataset.copy.split('-').map(Number);return copyList(i,j,b)}
  if(g('[data-close-rec]')){openSheet('recipe',false);return render()}
- if(b=g('[data-rpick]')){const[i,j]=b.dataset.rpick.split('-').map(Number);pickMeal(i,j);openSheet('recipe',false);return render()}
- if(b=g('[data-ropts]')){goSlot=+b.dataset.ropts;openSheet('recipe',false);if(location.hash==='#comidas')render();else location.hash='comidas';return}
- if(b=g('[data-tag]')){tagF=b.dataset.tag;return vComidas()}
- if(b=g('[data-opt]')){const[i,j]=b.dataset.opt.split('-').map(Number);pickMeal(i,j);const hs=b.closest('.hs'),sl=hs.scrollLeft;vComidas();const nh=document.querySelectorAll('.hs')[i];if(nh)nh.scrollLeft=sl;return}
- if(b=g('[data-hs]')){const h=b.parentNode.querySelector('.hs');h.scrollBy({left:+b.dataset.hs*h.clientWidth*.8,behavior:'smooth'});return}
+ if(b=g('[data-rpick]')){const[i,j]=b.dataset.rpick.split('-').map(Number);pickMeal(i,j);openSheet('recipe',false);if(!$('#opts').hidden){openSheet('opts',false)}return render()}
+ if(b=g('[data-ropts]')){openSheet('recipe',false);return showOpts(+b.dataset.ropts)}
+ if(b=g('[data-opts]'))return showOpts(+b.dataset.opts);
+ if(g('[data-close-opts]')){openSheet('opts',false);return render()}
+ if(b=g('[data-pick]')){const[i,j]=b.dataset.pick.split('-').map(Number);pickMeal(i,j);openSheet('opts',false);return render()}
+ if(b=g('[data-tag]')){tagF=b.dataset.tag;return showOpts(optSlot)}
  if(b=g('[data-cd]')){calSel=b.dataset.cd;return vProgreso()}
 });
 document.addEventListener('change',e=>{
@@ -850,7 +905,7 @@ document.addEventListener('change',e=>{
  saveDay(k);vProgreso();
 });
 document.getElementById('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#recipe').hidden){openSheet('recipe',false);render()}else if(P)closePlayer();else if(!$('#profile').hidden){openSheet('profile',false);render()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#recipe').hidden){openSheet('recipe',false);render()}else if(!$('#opts').hidden){openSheet('opts',false);render()}else if(P)closePlayer();else if(!$('#profile').hidden){openSheet('profile',false);render()}}});
 $('#mPrev').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);vProgreso()};
 $('#mNext').onclick=()=>{calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);vProgreso()};
 $('#pForm').addEventListener('submit',e=>{
