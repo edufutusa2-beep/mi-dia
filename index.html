@@ -263,7 +263,7 @@ body.chrome-hidden .topbar{transform:translateY(-100%)}
 .tiles3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow);min-width:0}
 .tile .k{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
-.tile .tsub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tsub{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.3}
 .tiles-note{text-align:center;margin:-4px 0 -2px;font-size:12.5px}
 .tile .v{font-family:var(--display);font-size:clamp(14px,4.2vw,18px);font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
@@ -516,10 +516,10 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
   <!-- HOY -->
   <section class="view on" id="v-hoy" aria-label="Hoy">
     <div class="kpis" style="--i:0">
-      <div class="kpi k-in"><div class="kpi-ic">↗</div><div class="k">Ingresos</div><div class="v num in" id="kIn">0 €</div><div class="delta" id="dIn"></div></div>
-      <div class="kpi k-out"><div class="kpi-ic">↘</div><div class="k">Gastos</div><div class="v num out" id="kOut">0 €</div><div class="delta" id="dOut"></div></div>
-      <div class="kpi k-bal"><div class="kpi-ic">€</div><div class="k">Balance</div><div class="v num" id="kBal">0 €</div><div class="delta" id="dBal"></div></div>
-      <div class="kpi k-mar"><div class="kpi-ic">%</div><div class="k">Margen</div><div class="v num" id="kMar">—</div><div class="mbar"><span id="kMarBar"></span></div></div>
+      <div class="kpi k-out"><div class="kpi-ic">↘</div><div class="k">Gastos del mes</div><div class="v num out" id="kOut">0 €</div><div class="delta" id="dOut"></div></div>
+      <div class="kpi k-bal"><div class="kpi-ic">☀</div><div class="k">Hoy</div><div class="v num" id="kToday">0 €</div><div class="delta" id="dToday"></div></div>
+      <div class="kpi k-bud"><div class="kpi-ic">◔</div><div class="k" id="kBudK">Presupuesto</div><div class="v num" id="kBud">—</div><div class="mbar"><span id="kBudBar"></span></div><div class="delta" id="dBud"></div></div>
+      <div class="kpi k-mar"><div class="kpi-ic">Ø</div><div class="k">Media diaria</div><div class="v num" id="kAvg">0 €</div><div class="delta" id="dAvg"></div></div>
     </div>
     <div class="card stack late-card hide" id="hLateCard" style="--i:1">
       <div class="row between"><h2>Vencidas sin hacer <span class="late-n" id="hLateN"></span></h2><button class="btn link" type="button" data-go="agenda">Agenda ›</button></div>
@@ -578,14 +578,13 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
       <div class="lbl" id="mLbl"></div>
       <button class="icon-btn" type="button" id="mNext" aria-label="Mes siguiente">›</button>
     </div>
-    <div class="sub tiles-note" id="fAcumNote" style="--i:1"></div>
     <div class="tiles3" style="--i:1">
-      <div class="tile"><div class="k">Ingresos</div><div class="v num in" id="fIn">0 €</div><div class="tsub num" id="fInM"></div></div>
-      <div class="tile"><div class="k">Gastos</div><div class="v num out" id="fOut">0 €</div><div class="tsub num" id="fOutM"></div></div>
-      <div class="tile"><div class="k">Balance</div><div class="v num" id="fBal">0 €</div><div class="tsub num" id="fBalM"></div></div>
+      <div class="tile"><div class="k">Este mes</div><div class="v num out" id="fOut">0 €</div><div class="tsub num" id="fOutM"></div></div>
+      <div class="tile"><div class="k">Acumulado</div><div class="v num" id="fAcum">0 €</div><div class="tsub num" id="fAcumM"></div></div>
+      <div class="tile"><div class="k">Media/día</div><div class="v num" id="fAvg">0 €</div><div class="tsub num" id="fAvgM"></div></div>
     </div>
     <div class="card stack" style="--i:2">
-      <div class="row between"><h2>Saldo acumulado</h2><span class="sub num" id="fLineLbl"></span></div>
+      <div class="row between"><h2>Gasto del mes día a día</h2><span class="sub num" id="fLineLbl"></span></div>
       <div id="fLine"></div>
     </div>
     <div class="card stack" style="--i:2">
@@ -597,8 +596,12 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
       <div id="fDonut"></div>
       <div class="stack" id="catBox"></div>
     </div>
+    <div class="card stack" style="--i:3">
+      <h2>Dónde más gastas</h2>
+      <div class="stack" id="topBox"></div>
+    </div>
     <div class="card stack" style="--i:4">
-      <div class="row between"><h2>Últimos 6 meses</h2><div class="legend"><span><i style="background:var(--good)"></i>Ingresos</span><span><i style="background:var(--bad)"></i>Gastos</span></div></div>
+      <h2>Últimos 6 meses</h2>
       <div class="chart" id="chart"></div>
       <div class="chart-l" id="chartL"></div>
     </div>
@@ -613,7 +616,7 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
     </div>
     <div class="card stack" style="--i:6">
       <h2>Copia de seguridad</h2>
-      <div class="sub">Tus datos se guardan en este iPhone. Haz una copia de vez en cuando. Copia todos tus datos (agenda, movimientos y presupuesto) para guardarlos o pasarlos a otra versión de la app.</div>
+      <div class="sub">Tus datos se guardan en este iPhone. Haz una copia de vez en cuando. Copia todos tus datos (agenda, gastos y presupuesto) para guardarlos o pasarlos a otra versión de la app.</div>
       <div class="row" style="flex-wrap:wrap">
         <button class="btn small" type="button" id="bkCopy">Copiar mis datos</button>
         <button class="btn small" type="button" id="bkRestore">Restaurar datos</button>
@@ -659,14 +662,13 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
 <div class="scrim" id="txScrim" aria-hidden="true">
   <form class="sheet" id="txForm" novalidate role="dialog" aria-modal="true" aria-labelledby="txTitle">
     <div class="grab-zone"><div class="grab"></div>
-      <div class="row between"><h2 id="txTitle">Nuevo movimiento</h2><button type="button" class="icon-btn" data-close aria-label="Cerrar">×</button></div></div>
-    <div class="seg2" id="txType"><button type="button" data-v="out" aria-pressed="true">Gasto</button><button type="button" data-v="in" aria-pressed="false">Ingreso</button></div>
+      <div class="row between"><h2 id="txTitle">Nuevo gasto</h2><button type="button" class="icon-btn" data-close aria-label="Cerrar">×</button></div></div>
     <label class="f" for="txAmt">Importe (€)<input id="txAmt" class="amount-in num" inputmode="decimal" placeholder="0,00" required autocomplete="off"></label>
     <div class="two">
       <label class="f" for="txCat">Categoría<select id="txCat"></select></label>
       <label class="f" for="txDate">Fecha<input type="date" id="txDate" required></label>
     </div>
-    <label class="f" for="txNote">Concepto<input id="txNote" maxlength="120" placeholder="Ej.: Mercadona, nómina…" autocomplete="off"></label>
+    <label class="f" for="txNote">Concepto<input id="txNote" maxlength="120" placeholder="Ej.: Mercadona, gasolina…" autocomplete="off"></label>
     <div class="err" id="txErr"></div>
     <div class="row between">
       <button type="button" class="btn ghost danger hide" id="txDel">Eliminar</button>
@@ -682,8 +684,7 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
       <div class="row between"><h2 id="pickTitle">¿Qué quieres añadir?</h2><button type="button" class="icon-btn" data-close aria-label="Cerrar">×</button></div></div>
     <button class="pick" type="button" id="pickEv"><span class="pi" style="--pc:var(--accent)">▦</span><span>Evento o tarea<small>Con hora, repetición y aviso</small></span></button>
     <button class="pick" type="button" id="pickOut"><span class="pi" style="--pc:var(--bad)">↘</span><span>Gasto<small>Compras, facturas, ocio…</small></span></button>
-    <button class="pick" type="button" id="pickIn"><span class="pi" style="--pc:var(--good)">↗</span><span>Ingreso<small>Nómina, ventas, regalos…</small></span></button>
-  </div>
+      </div>
 </div>
 
 <!-- Hoja: restaurar -->
@@ -724,7 +725,6 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
 (function(){
 "use strict";
 const OUT_CATS=["Comida y súper","Vivienda","Transporte","Ocio","Salud","Ropa","Suministros","Suscripciones","Otros"];
-const IN_CATS=["Nómina","Freelance","Ventas","Regalos","Inversiones","Otros"];
 const CATC={"Comida y súper":"#C27C2C","Vivienda":"#1D4ED8","Transporte":"#0F7C86","Ocio":"#A23E6B","Salud":"#12805C","Ropa":"#6B4FA8","Suministros":"#8A7A1F","Suscripciones":"#3F5A8C","Otros":"#7A8596","Nómina":"#12805C","Freelance":"#0F7C86","Ventas":"#1D4ED8","Regalos":"#A23E6B","Inversiones":"#3F5A8C"};
 const EVC={"Personal":"#7C3AED","Trabajo":"#0F7C86","Salud":"#12805C","Recados":"#B7791F","Familia":"#A23E6B"};
 const eur=new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"});
@@ -850,17 +850,18 @@ function renderAll(){
   renderHoy(); renderAgenda(); renderFin(); if(splashOn){renderSplash();requestAnimationFrame(fitSplash)}
   justDone="";
 }
-function monthTx(y,m){return all("txn").filter(t=>{const d=parseYmd(t.date);return d.getFullYear()===y&&d.getMonth()===m})}
+const gastos=()=>all("txn").filter(t=>t.type!=="in"); /* solo gastos: los ingresos antiguos se ignoran */
+function monthTx(y,m){return gastos().filter(t=>{const d=parseYmd(t.date);return d.getFullYear()===y&&d.getMonth()===m})}
 /* totales acumulados: todo lo registrado hasta el final del mes indicado (no se reinicia cada mes) */
-function cumTx(y,m){const end=ymd(new Date(y,m+1,0));return all("txn").filter(t=>t.date&&t.date<=end)}
-function beforeMonthBal(y,m){const st=ymd(new Date(y,m,1));let b=0;all("txn").forEach(t=>{if(t.date&&t.date<st)b+=t.type==="in"?+t.amount||0:-(+t.amount||0)});return b}
-function firstTxDate(){let f="";all("txn").forEach(t=>{if(t.date&&(!f||t.date<f))f=t.date});return f}
-function sums(list){let i=0,o=0;list.forEach(t=>{const a=+t.amount||0;if(t.type==="in")i+=a;else o+=a});return{i,o,b:i-o}}
+function cumTx(y,m){const end=ymd(new Date(y,m+1,0));return gastos().filter(t=>t.date&&t.date<=end)}
+function firstTxDate(){let f="";gastos().forEach(t=>{if(t.date&&(!f||t.date<f))f=t.date});return f}
+function sums(list){let o=0;list.forEach(t=>{o+=+t.amount||0});return{o}}
+function daysInfo(y,m){const now=new Date();const dim=new Date(y,m+1,0).getDate();const cur=y===now.getFullYear()&&m===now.getMonth();const past=y<now.getFullYear()||(y===now.getFullYear()&&m<now.getMonth());return{dim,elapsed:cur?now.getDate():past?dim:0,cur}}
 function txRow(t){
   const c=CATC[t.cat]||"#8C89A8";
   return `<button type="button" class="plain tx" data-edit-tx="${esc(t.id)}">
     <span class="ic" style="--ic:${c}">${esc((t.cat||"?").charAt(0))}</span>
-    <span class="nm">${esc(t.note||t.cat)}</span><span class="amt num ${t.type==="in"?"in":"out"}">${t.type==="in"?"+":"−"}${eur.format(+t.amount||0)}</span>
+    <span class="nm">${esc(t.note||t.cat)}</span><span class="amt num out">−${eur.format(+t.amount||0)}</span>
     <span class="sb">${esc(t.cat)} · ${parseYmd(t.date).toLocaleDateString("es-ES",{day:"numeric",month:"short"})}${t.source==="applepay"?" · Apple Pay":""}</span></button>`;
 }
 /* número animado: solo cuando cambia */
@@ -886,24 +887,25 @@ function donutHTML(entries,total,center){
 }
 let lastLineKey="";
 function lineHTML(y,m){
-  const now=new Date(); const isCur=y===now.getFullYear()&&m===now.getMonth();
-  const dim=new Date(y,m+1,0).getDate(); const lastDay=isCur?now.getDate():dim;
+  const di=daysInfo(y,m), dim=di.dim, lastDay=di.cur?di.elapsed:dim;
   const daily=new Array(dim+1).fill(0);
-  monthTx(y,m).forEach(t=>{const d=parseYmd(t.date).getDate();if(d<=dim)daily[d]+=t.type==="in"?+t.amount||0:-(+t.amount||0)});
-  const pts=[];let run=beforeMonthBal(y,m);for(let d=1;d<=lastDay;d++){run+=daily[d];pts.push([d,run])}
-  if(!pts.some(p=>p[1]!==0)) return {html:`<div class="empty">Registra ingresos o gastos para ver cómo evoluciona tu saldo.</div>`,end:0,ok:false};
+  monthTx(y,m).forEach(t=>{const d=parseYmd(t.date).getDate();if(d<=dim)daily[d]+=+t.amount||0});
+  const pts=[];let run=0;for(let d=1;d<=lastDay;d++){run+=daily[d];pts.push([d,run])}
+  if(!run) return {html:`<div class="empty">Aún no hay gastos este mes.</div>`,end:0,ok:false};
+  const bud=+settings().budget||0;
   const W=340,H=150,PL=8,PR=10,PT=10,PB=22;
-  let mn=Math.min(0,...pts.map(p=>p[1])), mx=Math.max(0,...pts.map(p=>p[1])); if(mx===mn)mx=mn+1;
-  const X=d=>PL+(d-1)/(dim-1)*(W-PL-PR), Yf=v=>PT+(mx-v)/(mx-mn)*(H-PT-PB);
+  const mx=Math.max(run,bud||0)*1.05||1;
+  const X=d=>PL+(d-1)/(dim-1)*(W-PL-PR), Yf=v=>PT+(mx-v)/mx*(H-PT-PB);
   const path=pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Yf(p[1]).toFixed(1)).join(" ");
-  const y0=Yf(0); const last=pts[pts.length-1]; const col=last[1]>=0?"var(--good)":"var(--bad)";
+  const y0=Yf(0); const last=pts[pts.length-1]; const over=bud&&run>bud; const col=over?"var(--bad)":"var(--accent)";
   const area=path+` L${X(last[0]).toFixed(1)} ${y0.toFixed(1)} L${X(1).toFixed(1)} ${y0.toFixed(1)} Z`;
   const ticks=[1,8,15,22,dim].map(d=>`<text x="${X(d).toFixed(1)}" y="${H-6}" text-anchor="${d===1?"start":d===dim?"end":"middle"}">${d}</text>`).join("");
   const gid="g"+uid();
-  return {ok:true,end:last[1],key:path,html:`<div class="line"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Saldo acumulado">
-    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".32"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-    <line x1="${PL}" x2="${W-PR}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 4"/>
-    <path d="${area}" fill="url(#${gid})"/>
+  const bl=bud?`<line x1="${PL}" x2="${W-PR}" y1="${Yf(bud).toFixed(1)}" y2="${Yf(bud).toFixed(1)}" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-PR}" y="${(Yf(bud)-4).toFixed(1)}" text-anchor="end" fill="var(--warn)" style="font-weight:700">Límite</text>`:"";
+  return {ok:true,end:run,key:path+bud,html:`<div class="line"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gasto acumulado del mes">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="${PL}" x2="${W-PR}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="var(--line)"/>
+    ${bl}<path d="${area}" fill="url(#${gid})"/>
     <path class="stroke" pathLength="1" d="${path}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
     <circle cx="${X(last[0]).toFixed(1)}" cy="${Yf(last[1]).toFixed(1)}" r="5" fill="${col}" stroke="var(--surface)" stroke-width="2.5"/>
     ${ticks}</svg></div>`};
@@ -996,21 +998,27 @@ function lateLabel(ds){
   const d=Math.round((parseYmd(ymd(new Date()))-parseYmd(ds))/864e5);
   return d===1?"Ayer":d<7?`Hace ${d} días`:parseYmd(ds).toLocaleDateString("es-ES",{day:"numeric",month:"short"}).replace(".","");
 }
+function renderKpis(now){
+  const y=now.getFullYear(),m=now.getMonth(),di=daysInfo(y,m);
+  const list=monthTx(y,m), s=sums(list), sp=sums(monthTx(y,m-1));
+  setMoney($("#kOut"),s.o);
+  const dEl=$("#dOut"); dEl.className="delta";
+  if(sp.o){const p=Math.round((s.o-sp.o)/sp.o*100);dEl.textContent=p===0?"Igual que el mes pasado":(p>0?"▲ ":"▼ ")+Math.abs(p)+" % vs mes pasado";if(p!==0)dEl.classList.add(p>0?"dn":"up")}else dEl.textContent=list.length?`${list.length} ${list.length===1?"pago":"pagos"} este mes`:"Sin gastos este mes";
+  const td=gastos().filter(t=>t.date===ymd(now)), tv=sums(td).o;
+  setMoney($("#kToday"),tv); $("#dToday").textContent=td.length?`${td.length} ${td.length===1?"pago":"pagos"}`:"Nada gastado hoy";
+  const bud=+settings().budget||0, bar=$("#kBudBar"), kb=$("#kBud");
+  if(bud>0){const left=bud-s.o,p=s.o/bud;
+    $("#kBudK").textContent=left>=0?"Te quedan":"Te has pasado";
+    setMoney(kb,Math.abs(left)); kb.className="v num "+(left<0?"out":p>=.8?"":"in");
+    bar.style.width=Math.min(100,Math.round(p*100))+"%"; bar.style.background=p>=1?"var(--bad)":p>=.8?"var(--warn)":"var(--good)";
+    $("#dBud").textContent=Math.round(p*100)+" % de "+eur.format(bud)}
+  else{$("#kBudK").textContent="Presupuesto";kb.textContent="Sin límite";kb.className="v num";bar.style.width="0";$("#dBud").textContent="Ponlo en Finanzas"}
+  const avg=di.elapsed?s.o/di.elapsed:0; setMoney($("#kAvg"),avg);
+  $("#dAvg").textContent=s.o?"Previsión fin de mes: "+eur.format(avg*di.dim):"";
+}
 function renderHoy(){
   const now=new Date();
-  const s=sums(cumTx(now.getFullYear(),now.getMonth()));
-  const sm=sums(monthTx(now.getFullYear(),now.getMonth()));
-  setMoney($("#kIn"),s.i); setMoney($("#kOut"),s.o);
-  const kb=$("#kBal"); setMoney(kb,s.b,true); kb.className="v num "+(s.b>0?"in":s.b<0?"out":"");
-  const mesTxt=(v,sg)=>v?`${sg}${eur.format(v)} este mes`:"Nada este mes";
-  $("#dIn").className="delta"+(sm.i?" up":""); $("#dIn").textContent=s.i||s.o?mesTxt(sm.i,"+"):"";
-  $("#dOut").className="delta"; $("#dOut").textContent=s.i||s.o?mesTxt(sm.o,"−"):"";
-  const f0=firstTxDate();
-  $("#dBal").className="delta"; $("#dBal").textContent=f0?"Acumulado desde "+spDateLbl(f0):"";
-  const km=$("#kMar");
-  if(s.i>0){const mg=s.b/s.i*100;km.textContent=(Math.round(mg*10)/10).toLocaleString("es-ES")+" %";km.className="v num "+(mg>=0?"in":"out");
-    requestAnimationFrame(()=>{$("#kMarBar").style.width=Math.max(0,Math.min(100,mg))+"%"});}
-  else{km.textContent="—";km.className="v num";$("#kMarBar").style.width="0"}
+  renderKpis(now);
   $("#hCalLbl").innerHTML=weekLabel(calHoy);
   $("#hCal").innerHTML=weekStripHTML(calHoy,calSelHoy,"hoy");
   $("#hSelLbl").textContent=relLabel(calSelHoy);
@@ -1047,15 +1055,16 @@ function renderAgenda(){
 function renderFin(){
   const y=month.getFullYear(),m=month.getMonth();
   $("#mLbl").textContent=cap(month.toLocaleDateString("es-ES",{month:"long",year:"numeric"}));
-  const list=monthTx(y,m); const s=sums(list); const c=sums(cumTx(y,m));
-  setMoney($("#fIn"),c.i); setMoney($("#fOut"),c.o);
-  const fb=$("#fBal"); setMoney(fb,c.b,true); fb.className="v num "+(c.b>0?"in":c.b<0?"out":"");
-  const sg=v=>(v>0?"+":v<0?"−":"")+eur.format(Math.abs(v));
-  $("#fInM").textContent=s.i?"Mes: +"+eur.format(s.i):"Mes: 0 €"; $("#fOutM").textContent=s.o?"Mes: −"+eur.format(s.o):"Mes: 0 €"; $("#fBalM").textContent="Mes: "+sg(s.b);
-  const f0=firstTxDate(); $("#fAcumNote").textContent=f0?`Acumulado desde ${spDateLbl(f0)} hasta fin de ${month.toLocaleDateString("es-ES",{month:"long"})}`:"";
+  const list=monthTx(y,m); const s=sums(list); const c=sums(cumTx(y,m)); const di=daysInfo(y,m);
+  setMoney($("#fOut"),s.o); setMoney($("#fAcum"),c.o);
+  const pmo=sums(monthTx(y,m-1)).o; const dl=pmo?Math.round((s.o-pmo)/pmo*100):null;
+  $("#fOutM").textContent=dl===null?(list.length+" "+(list.length===1?"pago":"pagos")):(dl>0?"▲ ":dl<0?"▼ ":"")+Math.abs(dl)+" % vs mes ant.";
+  const f0=firstTxDate(); $("#fAcumM").textContent=f0?"Desde "+spDateLbl(f0):"";
+  const avg=di.elapsed?s.o/di.elapsed:0; setMoney($("#fAvg"),avg);
+  $("#fAvgM").textContent=di.cur&&s.o?"Previsión "+eur.format(avg*di.dim):"";
   const ln=lineHTML(y,m);
   if(ln.key!==lastLineKey||!ln.ok){$("#fLine").innerHTML=ln.html;lastLineKey=ln.key||""}
-  $("#fLineLbl").textContent=ln.ok?(ln.end>0?"+":"")+eur.format(ln.end):"";
+  $("#fLineLbl").textContent=ln.ok?eur.format(ln.end):"";
   const bud=+settings().budget||0;
   if(bud>0){
     const p=s.o/bud, pct=Math.min(100,Math.round(p*100));
@@ -1068,11 +1077,14 @@ function renderFin(){
   const by={}; list.filter(t=>t.type!=="in").forEach(t=>by[t.cat]=(by[t.cat]||0)+(+t.amount||0));
   const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   $("#fDonut").innerHTML=cats.length?donutHTML(cats,s.o,"Total"):"";
+  {const mm={};list.forEach(t=>{const k=(t.note||"").trim();if(!k)return;const kk=k.toLowerCase();(mm[kk]=mm[kk]||{n:k,v:0,c:0}).v+=+t.amount||0;mm[kk].c++});
+    const top=Object.values(mm).sort((a,b)=>b.v-a.v).slice(0,5);
+    $("#topBox").innerHTML=top.length?top.map(t=>`<div class="catrow"><span>${esc(t.n)}${t.c>1?` <span class="sub">· ${t.c} pagos</span>`:""}</span><span class="num">${eur.format(t.v)}</span><div class="bar"><span style="width:${(t.v/top[0].v*100).toFixed(1)}%;background:var(--accent)"></span></div></div>`).join(""):`<div class="empty">Cuando pagues con Apple Pay verás aquí los comercios donde más gastas.</div>`}
   $("#catBox").innerHTML=cats.length?cats.map(([c,v])=>`<div class="catrow"><span>${esc(c)}</span><span class="num">${eur.format(v)} <span class="sub">· ${Math.round(v/s.o*100)} %</span></span><div class="bar"><span style="width:${(v/cats[0][1]*100).toFixed(1)}%;background:${CATC[c]||"var(--accent)"}"></span></div></div>`).join(""):`<div class="empty">Sin gastos este mes.</div>`;
   const ms=[...Array(6)].map((_,i)=>new Date(y,m-5+i,1));
   const data=ms.map(d=>sums(monthTx(d.getFullYear(),d.getMonth())));
-  const max=Math.max(1,...data.map(d=>Math.max(d.i,d.o)));
-  $("#chart").innerHTML=data.map((d,i)=>`<div class="col" title="${esc(ms[i].toLocaleDateString("es-ES",{month:"long"}))}: +${eur.format(d.i)} / −${eur.format(d.o)}"><span class="bi" style="height:${d.i/max*100}%"></span><span class="bo" style="height:${d.o/max*100}%"></span></div>`).join("");
+  const max=Math.max(1,...data.map(d=>d.o));
+  $("#chart").innerHTML=data.map((d,i)=>`<div class="col" title="${esc(ms[i].toLocaleDateString("es-ES",{month:"long"}))}: ${eur.format(d.o)}"><span class="bo" style="height:${d.o/max*100}%"></span></div>`).join("");
   $("#chartL").innerHTML=ms.map((d,i)=>`<span style="${i===5?"color:var(--ink);font-weight:800":""}">${d.toLocaleDateString("es-ES",{month:"short"}).replace(".","")}</span>`).join("");
   const sorted=list.sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.created||0)-(a.created||0));
   let html="",last="";
@@ -1246,7 +1258,6 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openScrim)closeShee
 $("#fab").onclick=()=>{haptic();unlockAudio(); if(tab==="agenda")openEv(null); else if(tab==="finanzas")openTx("out"); else openSheet("#pickScrim")};
 $("#pickEv").onclick=()=>openEv(null);
 $("#pickOut").onclick=()=>openTx("out");
-$("#pickIn").onclick=()=>openTx("in");
 
 let editEv=null, delArm=null, saving=false;
 function armDelete(btn,fn){
@@ -1285,14 +1296,11 @@ $("#evForm").addEventListener("submit",e=>{
 });
 
 let editTx=null, txType="out";
-function setTxType(t){txType=t;document.querySelectorAll("#txType button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===t));
-  const cats=t==="in"?IN_CATS:OUT_CATS; const cur=$("#txCat").value;
-  $("#txCat").innerHTML=cats.map(c=>`<option>${c}</option>`).join(""); if(cats.includes(cur))$("#txCat").value=cur;}
-document.querySelectorAll("#txType button").forEach(b=>b.onclick=()=>setTxType(b.dataset.v));
+function setTxType(){const cur=$("#txCat").value;$("#txCat").innerHTML=OUT_CATS.map(c=>`<option>${c}</option>`).join("");if(OUT_CATS.includes(cur))$("#txCat").value=cur}
 function openTx(type,id){
   editTx=id||null; const t=id?state.items.get(id):null;
-  setTxType(t?t.type:type||"out");
-  $("#txTitle").textContent=t?"Editar movimiento":"Nuevo movimiento";
+  setTxType();
+  $("#txTitle").textContent=t?"Editar gasto":"Nuevo gasto";
   $("#txAmt").value=t?String(t.amount).replace(".",","):"";
   if(t){if(![...$("#txCat").options].some(o=>o.value===t.cat))$("#txCat").insertAdjacentHTML("beforeend",`<option>${esc(t.cat)}</option>`);$("#txCat").value=t.cat}
   const today=new Date(); const inMonth=month.getFullYear()===today.getFullYear()&&month.getMonth()===today.getMonth();
@@ -1312,11 +1320,11 @@ $("#txForm").addEventListener("submit",e=>{
   saving=true; setTimeout(()=>saving=false,500);
   const prev=editTx?state.items.get(editTx):null;
   const bud=+settings().budget||0, mk=date.slice(0,7);
-  const spentBefore=bud&&txType!=="in"?all("txn").filter(t=>t.type!=="in"&&String(t.date).startsWith(mk)&&t.id!==editTx).reduce((a,t)=>a+(+t.amount||0),0):0;
-  if(bud&&txType!=="in"&&mk===ymd(new Date()).slice(0,7)){const after=spentBefore+amount, r0=(spentBefore+(prev&&prev.type!=="in"&&String(prev.date).startsWith(mk)?+prev.amount||0:0))/bud, r1=after/bud;
+  const spentBefore=bud?gastos().filter(t=>String(t.date).startsWith(mk)&&t.id!==editTx).reduce((a,t)=>a+(+t.amount||0),0):0;
+  if(bud&&mk===ymd(new Date()).slice(0,7)){const after=spentBefore+amount, r0=(spentBefore+(prev&&prev.type!=="in"&&String(prev.date).startsWith(mk)?+prev.amount||0:0))/bud, r1=after/bud;
     if(r1>=1&&r0<1) setTimeout(()=>toast("Has superado tu presupuesto",`Llevas ${eur.format(after)} de ${eur.format(bud)} este mes.`,true),400);
     else if(r1>=.8&&r0<.8) setTimeout(()=>toast("Te acercas a tu límite",`Llevas ${eur.format(after)} de ${eur.format(bud)} (${Math.round(r1*100)} %).`,true),400);}
-  put(editTx||("tx_"+uid()),{kind:"txn",type:txType,amount,cat:$("#txCat").value,date,note:$("#txNote").value.trim(),source:prev&&prev.source||undefined,created:prev?prev.created||Date.now():Date.now()});
+  put(editTx||("tx_"+uid()),{kind:"txn",type:"out",amount,cat:$("#txCat").value,date,note:$("#txNote").value.trim(),source:prev&&prev.source||undefined,created:prev?prev.created||Date.now():Date.now()});
   closeSheets(); haptic();
   const d=parseYmd(date); month=new Date(d.getFullYear(),d.getMonth(),1);
 });
