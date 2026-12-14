@@ -522,52 +522,25 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
       <div class="kpi k-mar"><div class="kpi-ic">Ø</div><div class="k">Media diaria</div><div class="v num" id="kAvg">0 €</div><div class="delta" id="dAvg"></div></div>
     </div>
     <div class="card stack late-card hide" id="hLateCard" style="--i:1">
-      <div class="row between"><h2>Vencidas sin hacer <span class="late-n" id="hLateN"></span></h2><button class="btn link" type="button" data-go="agenda">Agenda ›</button></div>
+      <div class="row between"><h2>Vencidas sin hacer <span class="late-n" id="hLateN"></span></h2></div>
       <div class="sub" style="margin-top:-6px">Tareas de días anteriores que aún no has marcado como hechas.</div>
       <div id="hLate"></div>
     </div>
-    <div class="card stack" style="--i:1">
-      <div class="month-nav">
-        <button class="icon-btn" type="button" data-cal-shift="-1" data-ctx="hoy" aria-label="Mes anterior">‹</button>
-        <div class="lbl" id="hCalLbl"></div>
-        <button class="icon-btn" type="button" data-cal-shift="1" data-ctx="hoy" aria-label="Mes siguiente">›</button>
-      </div>
-      <div id="hCal"></div>
-      <div class="selday">
-        <div class="row between"><h3 id="hSelLbl"></h3><button class="btn small primary" type="button" id="hAddDay">+ Añadir</button></div>
-        <div id="hSelList"></div>
-      </div>
-    </div>
-    <div class="card stack" style="--i:2">
-      <div class="row between"><h2>Lo que viene</h2></div>
-      <div id="hUpcoming"></div>
-    </div>
-  </section>
-
-  <!-- AGENDA -->
-  <section class="view" id="v-agenda" aria-label="Agenda">
-    <div class="seg2 hide" id="agMode" style="--i:0"><button type="button" data-m="week" aria-pressed="true">Semana</button><button type="button" data-m="month" aria-pressed="false">Mes</button></div>
-    <div class="card stack" style="--i:1" id="monthCard">
+    <div class="card stack" style="--i:2" id="monthCard">
       <div class="month-nav">
         <button class="icon-btn" type="button" data-cal-shift="-1" data-ctx="agenda" aria-label="Mes anterior">‹</button>
         <div class="lbl" id="aCalLbl"></div>
         <button class="icon-btn" type="button" data-cal-shift="1" data-ctx="agenda" aria-label="Mes siguiente">›</button>
       </div>
       <div id="aCal"></div>
-    </div>
-    <div class="card stack hide" style="--i:1" id="weekCard">
-      <div class="month-nav">
-        <button class="icon-btn" type="button" id="wPrev" aria-label="Semana anterior">‹</button>
-        <div class="lbl" id="wLbl"></div>
-        <button class="icon-btn" type="button" id="wNext" aria-label="Semana siguiente">›</button>
+      <div class="selday">
+        <div class="row between"><h3 id="hSelLbl"></h3><button class="btn small primary" type="button" id="hAddDay">+ Añadir</button></div>
+        <div id="hSelList"></div>
       </div>
-      <div class="week" id="week"></div>
-      <div class="row between"><button class="btn small ghost" type="button" id="wToday">Ir a hoy</button><span class="sub" id="dayCount"></span></div>
     </div>
-    <div class="card" style="--i:2"><div id="dayList"></div></div>
     <div class="card stack" style="--i:3">
-      <div class="row between"><h2>Pendientes atrasados</h2><span class="sub" id="lateCount"></span></div>
-      <div id="lateList"></div>
+      <div class="row between"><h2>Lo que viene</h2></div>
+      <div id="hUpcoming"></div>
     </div>
   </section>
 
@@ -630,9 +603,7 @@ nav.tabs button[aria-selected="true"] svg{transform:translateY(-1px) scale(1.08)
 <nav class="tabs" aria-label="Secciones" role="tablist">
   <span class="tab-ind" aria-hidden="true"></span>
   <button type="button" role="tab" data-tab="hoy" aria-selected="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoy</button>
-  <button type="button" role="tab" data-tab="agenda" aria-selected="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
   <button type="button" role="tab" data-tab="finanzas" aria-selected="false">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Finanzas</button>
 </nav>
@@ -763,7 +734,7 @@ function showBanner(txt){const b=$("#storeBanner");b.textContent=txt;b.classList
 async function initStore(){
   localLoad(); state.ready=true; renderAll();
   try{
-    if(!window.claude||!window.claude.use){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}return}
+    if(!window.claude||!window.claude.use){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}wipeOnce();return}
     const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
     const id=user?await user.id():null;
     if(!db||!id){showBanner("Guardando solo en este navegador. Inicia sesión en Claude para sincronizar entre dispositivos.");return}
@@ -784,8 +755,20 @@ async function initStore(){
         state.items=new Map(); snap.docs.forEach(d=>state.items.set(d.id,d.data()));
       }
       scheduleRender();
+      if(firstSync&&!snap.metadata.fromCache) setTimeout(wipeOnce,1500);
     },()=>{clearTimeout(timer);showBanner("Se perdió la conexión con tus datos. Recarga la app para volver a sincronizar.")});
   }catch(e){showBanner("Guardando solo en este navegador.")}
+}
+/* limpieza única: borra eventos y gastos guardados (conserva ajustes y presupuesto) y se anota en los ajustes para no repetirse */
+const RESET_V=2; let wiping=false;
+async function wipeOnce(){
+  if(wiping||!state.ready||(settings().resetV||0)>=RESET_V) return; wiping=true;
+  const ids=[...state.items.entries()].filter(([,v])=>v&&v.kind!=="settings").map(([k])=>k);
+  for(const id of ids){state.items.delete(id);if(mode==="db"){try{await colRef.doc(id).delete()}catch(e){}}}
+  if(mode!=="db"){localSave();if(window.MidiaCloud)ids.forEach(id=>window.MidiaCloud.queue(id,null))}
+  try{localStorage.removeItem("midia-fired")}catch(e){}; firedMem={};
+  await put("settings",{...settings(),resetV:RESET_V});
+  wiping=false; scheduleRender();
 }
 let cleaning=false;
 async function purgeExamples(){
@@ -1019,38 +1002,19 @@ function renderKpis(now){
 function renderHoy(){
   const now=new Date();
   renderKpis(now);
-  $("#hCalLbl").innerHTML=weekLabel(calHoy);
-  $("#hCal").innerHTML=weekStripHTML(calHoy,calSelHoy,"hoy");
-  $("#hSelLbl").textContent=relLabel(calSelHoy);
-  const evs=eventsOn(calSelHoy);
-  $("#hSelList").innerHTML=evs.length?evs.map(e=>evRow(e,calSelHoy,false)).join(""):`<div class="sub" style="padding:4px 0">Nada para este día.</div>`;
+  $("#hSelLbl").textContent=relLabel(selDay);
+  const evs=eventsOn(selDay);
+  $("#hSelList").innerHTML=evs.length?evs.map(e=>evRow(e,selDay,false)).join(""):`<div class="sub" style="padding:4px 0">Nada para este día.</div>`;
   $("#hUpcoming").innerHTML=upcomingGroupedHTML();
   const od=overdueList();
   $("#hLateCard").classList.toggle("hide",!od.length);
   $("#hLateN").textContent=od.length?String(od.length):"";
   if(od.length){let last="";$("#hLate").innerHTML=od.slice(0,12).map(e=>{const h=e.date!==last?`<div class="dayhead late-day">${esc(lateLabel(e.date))} · ${esc(cap(parseYmd(e.date).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"})))}</div>`:"";last=e.date;return h+evRow(e,e.date,false)}).join("")+(od.length>12?`<div class="sub">Y ${od.length-12} más en la Agenda.</div>`:"")}
 }
-let agMode="month", calAg=new Date(); calAg.setDate(1);
+let calAg=new Date(); calAg.setDate(1);
 function renderAgenda(){
-  document.querySelectorAll("#agMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===agMode));
-  $("#monthCard").classList.toggle("hide",agMode!=="month"); $("#weekCard").classList.toggle("hide",agMode!=="week");
-  if(agMode==="month"){$("#aCalLbl").textContent=cap(calAg.toLocaleDateString("es-ES",{month:"long",year:"numeric"}));$("#aCal").innerHTML=monthGridHTML(calAg,selDay,"agenda")}
-  const tdy=ymd(new Date()); const late=all("event").filter(e=>(e.repeat||"none")==="none"&&e.date<tdy&&!isDone(e,e.date)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
-  $("#lateCount").textContent=late.length?String(late.length):"";
-  $("#lateList").innerHTML=late.length?late.map(e=>evRow(e,e.date,true)).join(""):`<div class="empty">Vas al día. No tienes nada atrasado.</div>`;
-  const days=[...Array(7)].map((_,i)=>addDays(weekStart,i));
-  const today=ymd(new Date());
-  const a=days[0],b=days[6];
-  $("#wLbl").textContent=a.getMonth()===b.getMonth()
-    ? cap(a.toLocaleDateString("es-ES",{month:"long",year:"numeric"}))
-    : cap(a.toLocaleDateString("es-ES",{month:"short"}).replace(".",""))+" – "+b.toLocaleDateString("es-ES",{month:"short",year:"numeric"}).replace(".","");
-  $("#week").innerHTML=days.map(d=>{const ds=ymd(d);const evs=eventsOn(ds);const pendEv=evs.filter(e=>!isDone(e,ds));const hc=evs.length?(pendEv.length?DOTC(pendEv[0]):"var(--muted)"):"";
-    return `<button type="button" class="day ${evs.length?"has":""} ${evs.length&&!pendEv.length?"alldone":""} ${ds===today?"today":""}" ${hc?`style="--hc:${hc}"`:""} aria-pressed="${ds===selDay}" data-day="${ds}" aria-label="${d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric"})}${evs.length?`, ${evs.length} evento${evs.length>1?"s":""}`:""}">
-      <span class="dw">${d.toLocaleDateString("es-ES",{weekday:"short"}).replace(".","").slice(0,2)}</span><span class="dn num">${d.getDate()}</span>${evs.length>1?`<span class="cnt">${evs.length}</span>`:""}</button>`}).join("");
-  const evs=eventsOn(selDay);
-  const pend=evs.filter(e=>!isDone(e,selDay)).length;
-  $("#dayCount").textContent=evs.length?`${pend} pendiente${pend===1?"":"s"} de ${evs.length}`:"";
-  $("#dayList").innerHTML=`<div class="row between" style="margin-bottom:8px"><h2>${cap(parseYmd(selDay).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}))}</h2><button class="btn small primary" type="button" data-add-on="${selDay}">+ Añadir</button></div>`+(evs.length?evs.map(e=>evRow(e,selDay,false)).join(""):`<div class="empty">Día libre. Pulsa + para añadir un evento.</div>`);
+  $("#aCalLbl").textContent=cap(calAg.toLocaleDateString("es-ES",{month:"long",year:"numeric"}));
+  $("#aCal").innerHTML=monthGridHTML(calAg,selDay,"agenda");
 }
 function renderFin(){
   const y=month.getFullYear(),m=month.getMonth();
@@ -1093,8 +1057,8 @@ function renderFin(){
 }
 
 /* ---------- navegación y gestos ---------- */
-const TABS=["hoy","agenda","finanzas"];
-const TITLES={hoy:"Hoy",agenda:"Agenda",finanzas:"Finanzas"};
+const TABS=["hoy","finanzas"];
+const TITLES={hoy:"Agenda",finanzas:"Finanzas"};
 function go(t){
   if(t===tab&&$("#v-"+t).classList.contains("on")) return;
   const dir=TABS.indexOf(t)>TABS.indexOf(tab)?"from-r":"from-l";
@@ -1108,8 +1072,7 @@ function go(t){
 }
 function resetToToday(t){
   const now=new Date(), today=ymd(now);
-  if(t==="hoy"){calHoy=startOfWeek(now);calSelHoy=today;renderHoy()}
-  else if(t==="agenda"){weekStart=startOfWeek(now);selDay=today;calAg=new Date(now.getFullYear(),now.getMonth(),1);renderAgenda()}
+  if(t==="hoy"){selDay=today;calAg=new Date(now.getFullYear(),now.getMonth(),1);renderHoy();renderAgenda()}
   else if(t==="finanzas"){month=new Date(now.getFullYear(),now.getMonth(),1);renderFin()}
   try{window.scrollTo({top:0,behavior:reduceMotion()?"auto":"smooth"})}catch(e){window.scrollTo(0,0)}
   document.body.classList.remove("chrome-hidden");
@@ -1156,24 +1119,18 @@ window.addEventListener("resize",()=>placeInd());
 requestAnimationFrame(()=>placeInd());
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>placeInd());
 document.addEventListener("click",e=>{
-  const cs=e.target.closest("[data-cal-shift]"); if(cs){const n=+cs.dataset.calShift;if(cs.dataset.ctx==="hoy"){calHoy=addDays(calHoy,7*n);calSelHoy=ymd(calHoy);if(ymd(startOfWeek(new Date()))===ymd(calHoy))calSelHoy=ymd(new Date());renderHoy()}else{calAg=new Date(calAg.getFullYear(),calAg.getMonth()+n,1);renderAgenda()}return}
+  const cs=e.target.closest("[data-cal-shift]"); if(cs){const n=+cs.dataset.calShift;calAg=new Date(calAg.getFullYear(),calAg.getMonth()+n,1);renderAgenda();return}
   const cd=e.target.closest("[data-cal-day]"); if(cd){const ds=cd.dataset.calDay,d=parseYmd(ds);haptic();
-    if(cd.dataset.ctx==="hoy"){calSelHoy=ds;calHoy=startOfWeek(d);renderHoy()}
-    else{selDay=ds;weekStart=startOfWeek(d);if(d.getMonth()!==calAg.getMonth())calAg=new Date(d.getFullYear(),d.getMonth(),1);renderAgenda()}return}
+    selDay=ds;if(d.getMonth()!==calAg.getMonth())calAg=new Date(d.getFullYear(),d.getMonth(),1);renderHoy();renderAgenda();return}
   const qd=e.target.closest("[data-qd]"); if(qd){haptic();openEv(null,qd.dataset.qd);return}
   const ao=e.target.closest("[data-add-on]"); if(ao){openEv(null,ao.dataset.addOn);return}
-  const am=e.target.closest("#agMode button"); if(am){agMode=am.dataset.m;if(agMode==="month"){const d=parseYmd(selDay);calAg=new Date(d.getFullYear(),d.getMonth(),1)}renderAgenda();return}
-  if(e.target.closest("#hAddDay")){openEv(null,calSelHoy);return}
+  if(e.target.closest("#hAddDay")){openEv(null,selDay);return}
   const g=e.target.closest("[data-go]"); if(g){go(g.dataset.go);return}
-  const d=e.target.closest("[data-day]"); if(d){selDay=d.dataset.day;if(d.hasAttribute("data-go-day")){weekStart=startOfWeek(parseYmd(selDay));go("agenda")}renderAgenda();return}
+  const d=e.target.closest("[data-day]"); if(d){selDay=d.dataset.day;if(d.hasAttribute("data-go-day"))go("hoy");renderHoy();renderAgenda();return}
   const tg=e.target.closest("[data-toggle]"); if(tg){toggleDone(tg.dataset.toggle,tg.dataset.ds);return}
   const ee=e.target.closest("[data-edit-ev]"); if(ee){openEv(ee.dataset.editEv);return}
   const et=e.target.closest("[data-edit-tx]"); if(et){openTx(null,et.dataset.editTx);return}
 });
-function shiftWeek(n){weekStart=addDays(weekStart,7*n);selDay=n?ymd(weekStart):selDay;renderAgenda()}
-$("#wPrev").onclick=()=>shiftWeek(-1);
-$("#wNext").onclick=()=>shiftWeek(1);
-$("#wToday").onclick=()=>{weekStart=startOfWeek(new Date());selDay=ymd(new Date());renderAgenda()};
 function shiftMonth(n){month=new Date(month.getFullYear(),month.getMonth()+n,1);renderFin()}
 $("#mPrev").onclick=()=>shiftMonth(-1);
 $("#mNext").onclick=()=>shiftMonth(1);
@@ -1203,9 +1160,7 @@ main.addEventListener("touchend",e=>{
   const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy; const el=sTarget; sTarget=null;
   if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||Date.now()-st>600) return;
   if(el.closest&&el.closest("input,select,textarea")) return;
-  if(tab==="agenda"&&el.closest&&el.closest("#weekCard")){shiftWeek(dx<0?1:-1);haptic();return}
   if(el.closest&&el.closest("#monthCard")){calAg=new Date(calAg.getFullYear(),calAg.getMonth()+(dx<0?1:-1),1);renderAgenda();haptic();return}
-  if(el.closest&&el.closest("#hCal")){calHoy=addDays(calHoy,dx<0?7:-7);calSelHoy=ymd(calHoy);if(ymd(startOfWeek(new Date()))===ymd(calHoy))calSelHoy=ymd(new Date());renderHoy();haptic();return}
   // deslizar en el resto de la pantalla ya no cambia de pestaña (solo en la barra inferior)
 },{passive:true});
 
@@ -1255,7 +1210,7 @@ document.querySelectorAll(".scrim").forEach(sc=>{
   gz.addEventListener("pointerup",end);gz.addEventListener("pointercancel",end);
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&openScrim)closeSheets()});
-$("#fab").onclick=()=>{haptic();unlockAudio(); if(tab==="agenda")openEv(null); else if(tab==="finanzas")openTx("out"); else openSheet("#pickScrim")};
+$("#fab").onclick=()=>{haptic();unlockAudio(); if(tab==="finanzas")openTx("out"); else openSheet("#pickScrim")};
 $("#pickEv").onclick=()=>openEv(null);
 $("#pickOut").onclick=()=>openTx("out");
 
@@ -1270,7 +1225,7 @@ function openEv(id,preset){
   editEv=id||null; const ev=id?state.items.get(id):null;
   $("#evTitle").textContent=ev?"Editar evento":"Nuevo evento";
   $("#evName").value=ev?ev.title:"";
-  $("#evDate").value=ev?ev.date:(preset||(tab==="agenda"?selDay:tab==="hoy"?calSelHoy:ymd(new Date())));
+  $("#evDate").value=ev?ev.date:(preset||(tab==="hoy"?selDay:ymd(new Date())));
   $("#evCat").value=ev?ev.cat||"Personal":"Personal";
   $("#evRep").value=ev?ev.repeat||"none":"none";
   $("#evRem").value=ev?String(ev.remindDay??(ev.time&&ev.remind>=0?(ev.remind>=1440?1:0):-1)):"0";
@@ -1292,7 +1247,7 @@ $("#evForm").addEventListener("submit",e=>{
   put(editEv||("ev_"+uid()),obj);
   closeSheets(); haptic();
   if(remindDay>=0&&notifState()!=="granted"&&!audioUnlocked) toast("Activa los avisos","Pulsa «Activar avisos» arriba para recibirlos.");
-  selDay=date; weekStart=startOfWeek(parseYmd(date)); if(tab==="hoy"){calSelHoy=date;calHoy=startOfWeek(parseYmd(date))} scheduleRender();
+  selDay=date; weekStart=startOfWeek(parseYmd(date)); calAg=new Date(parseYmd(date).getFullYear(),parseYmd(date).getMonth(),1); scheduleRender();
 });
 
 let editTx=null, txType="out";
