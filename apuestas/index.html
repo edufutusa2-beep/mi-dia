@@ -87,6 +87,9 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       .acts button{flex:1;min-width:64px}
       .cash{display:flex;gap:8px}
       .cash input{flex:1;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+      .acts .btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+      .acts .btn.win.on{background:var(--good);border-color:var(--good);color:#fff}
+      .acts .btn.danger.on{background:var(--bad);border-color:var(--bad);color:#fff}
       .pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:1px}
     </style>
     <style>
@@ -137,11 +140,9 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       </div>
       <p class="empty" id="m-err" role="alert"></p>
     </form>
-    <div class="card"><h2 style="margin-bottom:4px">Pendientes <span class="pill num" id="n-pend">0</span></h2>
-      <p class="empty" style="margin-bottom:4px">Cuando termine la apuesta, márcala como ganada, perdida o nula.</p>
-      <ul class="list" id="l-pend"></ul><p class="empty" id="l-pend-empty">No tienes apuestas pendientes.</p></div>
     <div class="card"><h2 style="margin-bottom:4px">Historial</h2>
-      <ul class="list" id="l-done"></ul><p class="empty" id="l-done-empty">Aún no hay apuestas resueltas.</p></div>
+      <p class="empty" style="margin-bottom:4px">Marca en cada apuesta si ha sido ganada, perdida o nula. Puedes cambiarlo cuando quieras.</p>
+      <ul class="list" id="l-done"></ul><p class="empty" id="l-done-empty">Aún no hay apuestas. Añade una arriba con importe y cuota.</p></div>
     <div class="card chart"><h2 style="margin-bottom:8px">Evolución del balance</h2><div id="chart"></div><p class="empty" id="chart-empty">Aparecerá cuando tengas al menos 2 apuestas resueltas.</p></div>
     <div class="card"><h2 style="margin-bottom:10px">Estadísticas</h2>
       <div class="stats">
@@ -494,39 +495,39 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     return d+' · '+(it.tipo||'')+' · '+money(it.stake)+' a cuota '+fmtN.format(it.odds);
   }
   function renderLists(){
-    var lp=$('l-pend'),ld=$('l-done');lp.textContent='';ld.textContent='';
-    var pend=items.filter(function(i){return i.kind==='bet'&&i.status==='p'}).sort(function(a,b){return a.d-b.d});
-    var done=items.filter(function(i){return !(i.kind==='bet'&&i.status==='p')}).sort(function(a,b){return (b.settled||b.d)-(a.settled||a.d)});
-    $('n-pend').textContent=pend.length;
-    pend.forEach(function(it){
-      var li=document.createElement('li'),top=document.createElement('div');top.className='li-top';
-      var t=document.createElement('div');t.className='t';var b=document.createElement('b');b.textContent=title(it);
-      var sp=document.createElement('span');sp.textContent=sub(it)+' · posible cobro '+money(r2(it.stake*it.odds));
-      t.appendChild(b);t.appendChild(sp);
-      var x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Eliminar apuesta');x.textContent='×';x.onclick=function(){remove(it)};
-      top.appendChild(t);top.appendChild(x);li.appendChild(top);
-      var acts=document.createElement('div');acts.className='acts';
-      function ab(label,cn,fn){var bt=document.createElement('button');bt.type='button';bt.className='btn small '+cn;bt.textContent=label;bt.onclick=fn;acts.appendChild(bt)}
-      ab('Ganada','',function(){settle(it,'w',it.stake*it.odds)});
-      ab('Perdida','danger',function(){settle(it,'l',0)});
-      ab('Nula','alt',function(){settle(it,'v',it.stake)});
-      li.appendChild(acts);lp.appendChild(li);
-    });
-    $('l-pend-empty').classList.toggle('hide',pend.length>0);
-    var stl={w:'Ganada',l:'Perdida',v:'Nula',c:'Cashout'};
-    done.slice(0,100).forEach(function(it){
+    var ld=$('l-done');ld.textContent='';
+    var all=items.slice().sort(function(a,b){return b.d-a.d});
+    var stl={p:'Pendiente',w:'Ganada',l:'Perdida',v:'Nula',c:'Cashout'};
+    all.slice(0,150).forEach(function(it){
       var li=document.createElement('li'),top=document.createElement('div');top.className='li-top';
       var t=document.createElement('div');t.className='t';var b=document.createElement('b');b.textContent=title(it);
       if(it.kind==='bet'){var pl=document.createElement('span');pl.className='pill '+(it.status==='w'?'pos':it.status==='l'?'neg':'');pl.textContent=stl[it.status]||'';b.appendChild(pl)}
-      var sp=document.createElement('span');sp.textContent=sub(it);t.appendChild(b);t.appendChild(sp);
-      var net=it.kind==='mov'?(it.t==='a'?-it.v:it.v):betNet(it);
-      var a=document.createElement('span');a.className='amt num '+cls(net);a.textContent=signed(net);
-      top.appendChild(t);top.appendChild(a);
-      if(it.kind==='bet'){var u=document.createElement('button');u.className='x';u.setAttribute('aria-label','Volver a pendiente para cambiar el resultado');u.title='Cambiar resultado';u.textContent='↺';u.onclick=function(){var n=Object.assign({},it);n.status='p';n.ret=0;delete n.settled;put(n)};top.appendChild(u)}
+      var sp=document.createElement('span');sp.textContent=sub(it)+(it.kind==='bet'&&it.status==='p'?' · posible cobro '+money(r2(it.stake*it.odds)):'');t.appendChild(b);t.appendChild(sp);
+      top.appendChild(t);
+      if(!(it.kind==='bet'&&it.status==='p')){
+        var net=it.kind==='mov'?(it.t==='a'?-it.v:it.v):betNet(it);
+        var a=document.createElement('span');a.className='amt num '+cls(net);a.textContent=signed(net);top.appendChild(a);
+      }
       var x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Eliminar');x.textContent='×';x.onclick=function(){remove(it)};
-      top.appendChild(x);li.appendChild(top);ld.appendChild(li);
+      top.appendChild(x);li.appendChild(top);
+      if(it.kind==='bet'){
+        var acts=document.createElement('div');acts.className='acts';
+        function ab(label,cn,st,ret){
+          var bt=document.createElement('button');bt.type='button';bt.className='btn small '+cn+(it.status===st?' on':'');bt.textContent=label;bt.setAttribute('aria-pressed',String(it.status===st));
+          bt.onclick=function(){
+            if(it.status===st){var n=Object.assign({},it);n.status='p';n.ret=0;delete n.settled;put(n)}
+            else settle(it,st,ret);
+          };
+          acts.appendChild(bt);
+        }
+        ab('Ganada','alt win','w',it.stake*it.odds);
+        ab('Perdida','danger','l',0);
+        ab('Nula','alt','v',it.stake);
+        li.appendChild(acts);
+      }
+      ld.appendChild(li);
     });
-    $('l-done-empty').classList.toggle('hide',done.length>0);
+    $('l-done-empty').classList.toggle('hide',all.length>0);
   }
 
   /* ---------- Escalera ---------- */
