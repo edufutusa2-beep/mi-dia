@@ -90,6 +90,11 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       .acts .btn.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
       .acts .btn.win.on{background:var(--good);border-color:var(--good);color:#fff}
       .acts .btn.danger.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.hsum{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;color:var(--ink)}
+      .hsum::-webkit-details-marker{display:none}
+      .hsum h2{font-size:17px}
+      .chev{flex:none;color:var(--mute);transition:transform .2s}
+      details[open]>.hsum .chev{transform:rotate(180deg)}
       .pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:1px}
     </style>
     <style>
@@ -145,9 +150,11 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       </div>
       <p class="empty" id="m-err" role="alert"></p>
     </form>
-    <div class="card"><h2 style="margin-bottom:4px">Historial</h2>
-      <p class="empty" style="margin-bottom:4px">Marca en cada apuesta si ha sido ganada, perdida o nula. Puedes cambiarlo cuando quieras.</p>
-      <ul class="list" id="l-done"></ul><p class="empty" id="l-done-empty">Aún no hay apuestas. Añade una arriba con importe y cuota.</p></div>
+    <details class="card" id="hist" open>
+      <summary class="hsum"><h2>Historial <span class="pill num" id="n-hist">0</span></h2><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <p class="empty" style="margin:10px 0 4px">Marca en cada apuesta si ha sido ganada, perdida o nula. Puedes cambiarlo cuando quieras.</p>
+      <ul class="list" id="l-done"></ul><p class="empty" id="l-done-empty">Aún no hay apuestas. Añade una arriba con importe y cuota.</p>
+    </details>
     <div class="card chart"><h2 style="margin-bottom:8px">Evolución del balance</h2><div id="chart"></div><p class="empty" id="chart-empty">Aparecerá cuando tengas al menos 2 apuestas resueltas.</p></div>
     <div class="card"><h2 style="margin-bottom:10px">Estadísticas</h2>
       <div class="stats">
@@ -519,6 +526,8 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     $('seg-simple').setAttribute('aria-selected',String(t==='Simple'));
     $('seg-comb').setAttribute('aria-selected',String(t==='Combinada'));
     buildLegs();
+  try{if(localStorage.getItem('apuestas-hist-open')==='0')$('hist').removeAttribute('open')}catch(e){}
+  $('hist').addEventListener('toggle',function(){try{localStorage.setItem('apuestas-hist-open',this.open?'1':'0')}catch(e){}});
   }
   $('seg-simple').onclick=function(){setTipo('Simple')};
   $('seg-comb').onclick=function(){setTipo('Combinada')};
@@ -586,6 +595,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       ld.appendChild(li);
     });
     $('l-done-empty').classList.toggle('hide',all.length>0);
+    $('n-hist').textContent=all.length;
   }
 
   /* ---------- Escalera ---------- */
