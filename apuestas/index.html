@@ -205,6 +205,11 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
         <div class="fld"><label for="e-odds">Cuota de cada apuesta</label><input id="e-odds" type="text" inputmode="decimal" placeholder="1,50" autocomplete="off"></div>
       </div>
       <p class="empty" id="e-err" role="alert">Rellena los cuatro campos para calcular.</p>
+      <div class="row2">
+        <button type="button" class="btn" id="e-save">Guardar escalera</button>
+        <button type="button" class="btn danger" id="e-clear">Borrar escalera</button>
+      </div>
+      <p class="empty" id="e-saved" role="status"></p>
     </div>
     <div class="card res hide" id="e-res"></div>
     <div class="card hide" id="e-tab-card">
@@ -262,7 +267,8 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     else t='Guardado en la nube';
     $('sync').textContent=t;
   }
-  function cacheSave(){ls.set(LK,{u:session&&session.user.id,items:items})}
+  var LID='escalera-activa',ladder=null,ladderApplied=false,ladderTimer=null;
+  function cacheSave(){ls.set(LK,{u:session&&session.user.id,items:items,ladder:ladder})}
   function enqueue(op){queue=queue.filter(function(o){return o.id!==op.id});queue.push(op);ls.set(QK,queue);setSync();flush()}
   async function flush(){
     if(!sb||!session||flushing||!navigator.onLine)return;
@@ -288,9 +294,11 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       var r=await sb.from('apuestas_items').select('id,data').limit(5000);
       if(r.error)throw r.error;
       if(queue.length)return;
-      items=(r.data||[]).map(function(row){var o=Object.assign({},row.data);o.id=row.id;return o});
+      var rows=r.data||[],lrow=rows.filter(function(x){return x.id===LID})[0];
+      if(lrow)ladder=lrow.data;
+      items=rows.filter(function(x){return x.id!==LID}).map(function(row){var o=Object.assign({},row.data);o.id=row.id;return o});
       cacheSave();lastErr='';renderAll();
-      migrate();
+      migrate();applyLadder();
     }catch(e){lastErr=String(e&&e.message||e)}
     finally{pulling=false;setSync()}
   }
@@ -321,6 +329,8 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       $('login').classList.add('hide');
       var c=ls.get(LK,null);
       items=c&&c.u===session.user.id&&Array.isArray(c.items)?c.items:[];
+      ladder=c&&c.u===session.user.id&&c.ladder?c.ladder:null;
+      applyLadder();
       renderAll();migrate();setSync();pull();
     }else{items=[];renderAll();setSync();showLogin()}
   }
@@ -341,6 +351,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     delete b.dataset.armed;b.textContent='Cerrar sesión';
     try{await sb.auth.signOut()}catch(e){}
     ls.set(LK,null);queue=[];ls.set(QK,queue);
+    ladder=null;ladderApplied=false;
   };
   try{
     if(!window.supabase||!CFG.supabaseUrl)throw new Error('sin librería');
@@ -599,7 +610,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
   }
 
   /* ---------- Escalera ---------- */
-  var cur=null,done={};
+  var cur=null,done={},ladderSaved=false;
   function calcE(){
     var bank=parse($('e-bank').value),S=parse($('e-stake').value),T=parse($('e-goal').value),c=parse($('e-odds').value);
     var err=$('e-err'),res=$('e-res'),rows=$('e-rows');
@@ -630,19 +641,54 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       tr.className=(done[k]?'done ':'')+(k===n?'last':'');
       [k,money(amt),fmtN.format(c),money(ret)].forEach(function(v){var td=document.createElement('td');td.className='num';td.textContent=v;tr.appendChild(td)});
       var td=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!done[k];cb.setAttribute('aria-label','Escalón '+k+' acertado');
-      (function(kk,row){cb.onchange=function(){if(this.checked)done[kk]=1;else delete done[kk];row.classList.toggle('done',this.checked)}})(k,tr);
+      (function(kk,row){cb.onchange=function(){if(this.checked)done[kk]=1;else delete done[kk];row.classList.toggle('done',this.checked);autoSaveLadder()}})(k,tr);
       td.appendChild(cb);tr.appendChild(td);rows.appendChild(tr);
     }
     if(n>shown){var tr2=document.createElement('tr'),tdm=document.createElement('td');tdm.colSpan=5;tdm.style.textAlign='left';tdm.textContent='… hasta el escalón '+n+' ('+money(last)+')';tr2.appendChild(tdm);rows.appendChild(tr2)}
   }
-  ['e-bank','e-stake','e-goal','e-odds'].forEach(function(id){$(id).addEventListener('input',function(){done={};$('e-msg').textContent='';calcE()})});
+  ['e-bank','e-stake','e-goal','e-odds'].forEach(function(id){$(id).addEventListener('input',function(){done={};$('e-msg').textContent='';calcE();autoSaveLadder()})});
+  function ladderData(){return {bank:$('e-bank').value,stake:$('e-stake').value,goal:$('e-goal').value,odds:$('e-odds').value,done:done,ts:Date.now()}}
+  function saveLadder(){
+    var d=ladderData();
+    if(!(d.bank||d.stake||d.goal||d.odds)){$('e-saved').textContent='Rellena los datos antes de guardar.';return}
+    ladder=d;ladderSaved=true;cacheSave();enqueue({op:'set',id:LID,data:d});
+    $('e-saved').textContent='Escalera guardada. Se conserva al cerrar la app y los aciertos se guardan solos.';
+  }
+  function autoSaveLadder(){
+    if(!ladderSaved)return;
+    clearTimeout(ladderTimer);
+    ladderTimer=setTimeout(function(){var d=ladderData();ladder=d;cacheSave();enqueue({op:'set',id:LID,data:d});$('e-saved').textContent='Escalera guardada.'},500);
+  }
+  function applyLadder(){
+    if(ladderApplied||!ladder)return;
+    ladderApplied=true;ladderSaved=true;
+    $('e-bank').value=ladder.bank||'';$('e-stake').value=ladder.stake||'';$('e-goal').value=ladder.goal||'';$('e-odds').value=ladder.odds||'';
+    done=ladder.done||{};
+    calcE();
+    $('e-saved').textContent='Escalera guardada. Los aciertos se guardan solos.';
+  }
+  function clearLadder(){
+    clearTimeout(ladderTimer);
+    ladder=null;ladderSaved=false;cacheSave();enqueue({op:'del',id:LID});
+    ['e-bank','e-stake','e-goal','e-odds'].forEach(function(id){$(id).value=''});
+    done={};$('e-msg').textContent='';calcE();
+    $('e-saved').textContent='Escalera borrada.';
+  }
   function regEsc(win){
     if(!cur)return;
     put({id:uid(),kind:'bet',desc:'Escalera de '+cur.n+(cur.n===1?' paso':' pasos')+(win?' cumplida':' fallada'),tipo:'Escalera',stake:r2(cur.S),odds:Math.round(Math.pow(cur.c,cur.n)*1000)/1000,status:win?'w':'l',ret:win?r2(cur.last):0,d:Date.now(),settled:Date.now()});
-    $('e-msg').textContent=win?'Registrado: apostado '+money(cur.S)+' y cobrado '+money(cur.last)+'.':'Registrada la pérdida de '+money(cur.S)+'.';
+    $('e-msg').textContent=(win?'Registrado: apostado '+money(cur.S)+' y cobrado '+money(cur.last)+'.':'Registrada la pérdida de '+money(cur.S)+'.')+' La escalera se ha reiniciado desde el escalón 1.';
+    done={};calcE();
+    if(ladderSaved){var d=ladderData();ladder=d;cacheSave();enqueue({op:'set',id:LID,data:d})}
   }
   $('e-fail').onclick=function(){regEsc(false)};
   $('e-win').onclick=function(){regEsc(true)};
+  $('e-save').onclick=saveLadder;
+  $('e-clear').onclick=function(){
+    var b=this;
+    if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Pulsa otra vez para borrar';setTimeout(function(){delete b.dataset.armed;b.textContent='Borrar escalera'},4000);return}
+    delete b.dataset.armed;b.textContent='Borrar escalera';clearLadder();
+  };
 
   function renderAll(){renderResumen();renderLists()}
   renderAll();calcE();
