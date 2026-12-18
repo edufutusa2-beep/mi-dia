@@ -129,10 +129,15 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     </div>
     <form class="card add" id="f-mov">
       <h2>Añadir</h2>
-      <div class="row2">
-        <div class="fld"><label for="m-amt">Importe (€)</label><input id="m-amt" type="text" inputmode="decimal" placeholder="10" autocomplete="off"></div>
-        <div class="fld"><label for="m-odds">Cuota</label><input id="m-odds" type="text" inputmode="decimal" placeholder="1,85" autocomplete="off"></div>
+      <div class="tabs" id="tipo-seg" role="tablist" aria-label="Tipo de apuesta">
+        <button type="button" role="tab" id="seg-simple" aria-selected="true">Simple</button>
+        <button type="button" role="tab" id="seg-comb" aria-selected="false">Combinada</button>
       </div>
+      <div class="fld"><label for="m-amt" id="lab-amt">Importe (€)</label><input id="m-amt" type="text" inputmode="decimal" placeholder="10" autocomplete="off"></div>
+      <div class="fld"><label id="lab-odds">Cuota</label>
+        <div id="odds-list" style="display:flex;flex-direction:column;gap:8px"></div></div>
+      <button type="button" class="btn alt small hide" id="b-leg">+ Añadir otra cuota</button>
+      <p class="empty hide" id="odds-sum" aria-live="polite"></p>
       <div class="fld"><label for="m-note">Nota (opcional)</label><input id="m-note" type="text" placeholder="Barça - Madrid" autocomplete="off"></div>
       <div class="row2">
         <button type="button" class="btn" id="b-apostado">+ Apostado</button>
@@ -475,19 +480,65 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
   };
 
   /* ---------- Movimientos ---------- */
+  var tipoSel='Simple',legVals=[''];
+  function oddsInputs(){return Array.prototype.slice.call(document.querySelectorAll('#odds-list input'))}
+  function readLegs(){legVals=oddsInputs().map(function(i){return i.value})}
+  function buildLegs(){
+    var box=$('odds-list'),comb=tipoSel==='Combinada';
+    if(comb)while(legVals.length<2)legVals.push('');else legVals=[legVals[0]||''];
+    box.textContent='';
+    legVals.forEach(function(v,i){
+      var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center';
+      var inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.autocomplete='off';inp.placeholder=comb?'Cuota '+(i+1):'1,85';inp.value=v;inp.id='m-odds-'+i;inp.setAttribute('aria-label',comb?'Cuota '+(i+1):'Cuota');
+      inp.style.cssText='flex:1;min-width:0;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)';
+      inp.addEventListener('input',function(){readLegs();updSum()});
+      row.appendChild(inp);
+      if(comb&&legVals.length>2){var x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Quitar cuota '+(i+1));x.onclick=function(){readLegs();legVals.splice(i,1);buildLegs()};row.appendChild(x)}
+      box.appendChild(row);
+    });
+    $('lab-odds').textContent=comb?'Cuotas de cada selección':'Cuota';
+    $('lab-amt').textContent=comb?'Importe total apostado (€)':'Importe (€)';
+    $('b-leg').classList.toggle('hide',!comb);
+    updSum();
+  }
+  function legsTotal(){
+    var vals=legVals.map(parse);
+    if(!vals.length||vals.some(function(o){return !(o>1)}))return null;
+    var t=1;vals.forEach(function(o){t*=o});return {vals:vals,total:Math.round(t*10000)/10000};
+  }
+  function updSum(){
+    var el=$('odds-sum');
+    if(tipoSel!=='Combinada'){el.classList.add('hide');return}
+    var r=legsTotal(),v=parse($('m-amt').value);
+    if(!r){el.textContent='Rellena todas las cuotas (mayores que 1) para ver la cuota total.';el.classList.remove('hide');return}
+    el.textContent='Cuota total: '+fmtN.format(r.total)+' ('+r.vals.map(function(o){return fmtN.format(o)}).join(' × ')+')'+(v>0?' · posible cobro '+money(r2(v*r.total)):'');
+    el.classList.remove('hide');
+  }
+  function setTipo(t){
+    readLegs();tipoSel=t;
+    $('seg-simple').setAttribute('aria-selected',String(t==='Simple'));
+    $('seg-comb').setAttribute('aria-selected',String(t==='Combinada'));
+    buildLegs();
+  }
+  $('seg-simple').onclick=function(){setTipo('Simple')};
+  $('seg-comb').onclick=function(){setTipo('Combinada')};
+  $('b-leg').onclick=function(){readLegs();legVals.push('');buildLegs();var l=oddsInputs();l[l.length-1].focus()};
+  $('m-amt').addEventListener('input',updSum);
   function addMov(t){
+    readLegs();
     var v=parse($('m-amt').value);
     if(!(v>0)){$('m-err').textContent='Escribe un importe mayor que 0.';return}
+    var r=legsTotal();
+    if(!r){$('m-err').textContent=tipoSel==='Combinada'?'Escribe todas las cuotas (mayores que 1).':'Escribe la cuota (mayor que 1).';return}
     $('m-err').textContent='';
-    var o=parse($('m-odds').value),desc=$('m-note').value.trim().slice(0,80);
-    if(!(o>1)){$('m-err').textContent='Escribe la cuota (mayor que 1).';$('m-odds').focus();return}
-    o=Math.round(o*1000)/1000;
-    if(t==='a')put({id:uid(),kind:'bet',desc:desc,tipo:'Simple',stake:r2(v),odds:o,status:'p',ret:0,d:Date.now()});
-    else put({id:uid(),kind:'mov',t:t,v:r2(v),desc:desc,odds:o,d:Date.now()});
-    $('m-amt').value='';$('m-note').value='';$('m-odds').value='';
+    var desc=$('m-note').value.trim().slice(0,80),comb=tipoSel==='Combinada';
+    if(t==='a'){var b={id:uid(),kind:'bet',desc:desc,tipo:tipoSel,stake:r2(v),odds:r.total,status:'p',ret:0,d:Date.now()};if(comb)b.legs=r.vals;put(b)}
+    else{var m={id:uid(),kind:'mov',t:t,v:r2(v),desc:desc,odds:r.total,d:Date.now()};if(comb)m.legs=r.vals;put(m)}
+    $('m-amt').value='';$('m-note').value='';legVals=[''];buildLegs();
   }
   $('b-apostado').onclick=function(){addMov('a')};
   $('b-cobrado').onclick=function(){addMov('c')};
+  buildLegs();
   $('f-mov').addEventListener('submit',function(e){e.preventDefault()});
 
   var cashFor=null;
@@ -498,8 +549,8 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
   }
   function sub(it){
     var d=new Date(it.d).toLocaleDateString('es-ES',{day:'2-digit',month:'short'});
-    if(it.kind==='mov')return d+(it.odds?' · cuota '+fmtN.format(it.odds)+(it.t==='a'?' · posible cobro '+money(r2(it.v*it.odds)):''):'')+(it.desc?' · '+it.desc:'');
-    return d+' · '+(it.tipo||'')+' · '+money(it.stake)+' a cuota '+fmtN.format(it.odds);
+    if(it.kind==='mov')return d+(it.odds?' · cuota '+fmtN.format(it.odds)+(it.legs&&it.legs.length?' ('+it.legs.map(function(o){return fmtN.format(o)}).join(' × ')+')':'')+(it.t==='a'?' · posible cobro '+money(r2(it.v*it.odds)):''):'')+(it.desc?' · '+it.desc:'');
+    return d+' · '+(it.tipo||'')+' · '+money(it.stake)+' a cuota '+fmtN.format(it.odds)+(it.legs&&it.legs.length?' ('+it.legs.map(function(o){return fmtN.format(o)}).join(' × ')+')':'');
   }
   function renderLists(){
     var ld=$('l-done');ld.textContent='';
