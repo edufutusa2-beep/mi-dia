@@ -278,8 +278,15 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       if(queue.length)return;
       items=(r.data||[]).map(function(row){var o=Object.assign({},row.data);o.id=row.id;return o});
       cacheSave();lastErr='';renderAll();
+      migrate();
     }catch(e){lastErr=String(e&&e.message||e)}
     finally{pulling=false;setSync()}
+  }
+  /* Apuestas guardadas con la versión anterior como "apostado" con cuota: pasan a pendientes para poder marcarlas */
+  function migrate(){
+    items.filter(function(m){return m.kind==='mov'&&m.t==='a'&&m.odds>1}).forEach(function(m){
+      put({id:m.id,kind:'bet',desc:m.desc||'',tipo:'Simple',stake:m.v,odds:m.odds,status:'p',ret:0,d:m.d});
+    });
   }
   function put(obj){
     var id=obj.id,rest={};Object.keys(obj).forEach(function(k){if(k!=='id')rest[k]=obj[k]});
@@ -302,7 +309,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       $('login').classList.add('hide');
       var c=ls.get(LK,null);
       items=c&&c.u===session.user.id&&Array.isArray(c.items)?c.items:[];
-      renderAll();setSync();pull();
+      renderAll();migrate();setSync();pull();
     }else{items=[];renderAll();setSync();showLogin()}
   }
   $('f-login').addEventListener('submit',async function(e){
