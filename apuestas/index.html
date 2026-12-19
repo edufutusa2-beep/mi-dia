@@ -152,8 +152,12 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     </form>
     <details class="card" id="hist" open>
       <summary class="hsum"><h2>Historial <span class="pill num" id="n-hist">0</span></h2><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-      <p class="empty" style="margin:10px 0 4px">Marca en cada apuesta si ha sido ganada, perdida o nula. Puedes cambiarlo cuando quieras.</p>
-      <ul class="list" id="l-done"></ul><p class="empty" id="l-done-empty">Aún no hay apuestas. Añade una arriba con importe y cuota.</p>
+      <p class="empty" style="margin:10px 0 4px">Pendientes de marcar: elige si ha sido ganada, perdida o nula. Puedes cambiarlo después.</p>
+      <ul class="list" id="l-pend"></ul><p class="empty" id="l-pend-empty">No tienes apuestas pendientes.</p>
+      <details id="hist-done" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+        <summary class="hsum"><h3 style="font-size:15px">Ya resueltas <span class="pill num" id="n-done">0</span></h3><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <ul class="list" id="l-done"></ul><p class="empty" id="l-done-empty" style="margin-top:8px">Aún no hay apuestas resueltas.</p>
+      </details>
     </details>
     <div class="card chart"><h2 style="margin-bottom:8px">Evolución del balance</h2><div id="chart"></div><p class="empty" id="chart-empty">Aparecerá cuando tengas al menos 2 apuestas resueltas.</p></div>
     <div class="card"><h2 style="margin-bottom:10px">Estadísticas</h2>
@@ -538,6 +542,8 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     $('seg-comb').setAttribute('aria-selected',String(t==='Combinada'));
     buildLegs();
   try{if(localStorage.getItem('apuestas-hist-open')==='0')$('hist').removeAttribute('open')}catch(e){}
+  try{if(localStorage.getItem('apuestas-done-open')==='1')$('hist-done').setAttribute('open','')}catch(e){}
+  $('hist-done').addEventListener('toggle',function(){try{localStorage.setItem('apuestas-done-open',this.open?'1':'0')}catch(e){}});
   $('hist').addEventListener('toggle',function(){try{localStorage.setItem('apuestas-hist-open',this.open?'1':'0')}catch(e){}});
   }
   $('seg-simple').onclick=function(){setTipo('Simple')};
@@ -573,7 +579,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     return d+' · '+(it.tipo||'')+' · '+money(it.stake)+' a cuota '+fmtN.format(it.odds)+(it.legs&&it.legs.length?' ('+it.legs.map(function(o){return fmtN.format(o)}).join(' × ')+')':'');
   }
   function renderLists(){
-    var ld=$('l-done');ld.textContent='';
+    var ld=$('l-done'),lp=$('l-pend');ld.textContent='';lp.textContent='';
     var all=items.slice().sort(function(a,b){return b.d-a.d});
     var stl={p:'Pendiente',w:'Ganada',l:'Perdida',v:'Nula',c:'Cashout'};
     all.slice(0,150).forEach(function(it){
@@ -603,10 +609,12 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
         ab('Nula','alt','v',it.stake);
         li.appendChild(acts);
       }
-      ld.appendChild(li);
+      (it.kind==='bet'&&it.status==='p'?lp:ld).appendChild(li);
     });
-    $('l-done-empty').classList.toggle('hide',all.length>0);
-    $('n-hist').textContent=all.length;
+    var np=all.filter(function(i){return i.kind==='bet'&&i.status==='p'}).length;
+    $('l-pend-empty').classList.toggle('hide',np>0);
+    $('l-done-empty').classList.toggle('hide',all.length-np>0);
+    $('n-hist').textContent=np;$('n-done').textContent=all.length-np;
   }
 
   /* ---------- Escalera ---------- */
