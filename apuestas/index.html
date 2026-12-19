@@ -95,6 +95,15 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       .hsum h2{font-size:17px}
       .chev{flex:none;color:var(--mute);transition:transform .2s}
       details[open]>.hsum .chev{transform:rotate(180deg)}
+      .hist.has-pend{border-color:#f0b448;background:linear-gradient(180deg,rgba(240,180,72,.20),rgba(240,180,72,.06)),var(--card)}
+      .hist.has-pend>.hsum h2{color:var(--warn)}
+      .hist.has-pend>.hsum .pill{background:#f0b448;border-color:#f0b448;color:#3a2600}
+      .hist.has-pend .list li{border-top-color:rgba(240,180,72,.35)}
+      .trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+      .trio>div{background:rgba(240,180,72,.16);border-radius:12px;padding:8px 10px;min-width:0}
+      .trio .l2{font-size:11px;color:var(--mute)}
+      .trio .v{font-family:var(--f-d);font-weight:700;font-size:16px;white-space:nowrap}
+      .trio .v small{display:block;font-family:var(--f-b);font-weight:400;font-size:10px;color:var(--mute);white-space:normal}
       .pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:1px}
     </style>
     <style>
@@ -165,6 +174,50 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       </div>
       <span class="jpill hide" id="t-juego"></span>
     </div>
+    <style>
+      .money .mrow{display:flex;justify-content:space-between;gap:12px}
+      .money .l2{font-size:12px;color:var(--mute)}
+      .money .mbig{font-family:var(--f-d);font-weight:800;font-size:26px;line-height:1.1}
+      .mbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--bg);margin:14px 0 8px}
+      .mbar i{display:block;height:100%}
+      .mleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+      .mleg span{display:flex;align-items:center;gap:6px}
+      .mleg i{width:9px;height:9px;border-radius:50%}
+      .mleg b{color:var(--ink);font-variant-numeric:tabular-nums}
+      .dep{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+      .depsum{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;font-weight:700;color:var(--accent);font-size:15px}
+      .depsum::-webkit-details-marker{display:none}
+      .dep[open] .chev{transform:rotate(180deg)}
+      .cchips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+      .cc{background:var(--bg);border-radius:14px;padding:9px 10px;min-width:0}
+      .cc .l2{font-size:11px;color:var(--mute)}
+      .cc .v{font-family:var(--f-d);font-weight:700;font-size:15px;white-space:nowrap}
+      .cwrap{position:relative;padding-top:28px}
+      .cwrap .tip{top:0}
+      .cwrap svg{touch-action:pan-y;cursor:crosshair}
+      .tip{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:5px 9px;font-size:12px;line-height:1.25;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .12s;text-align:center}
+      .tip b{display:block;font-family:var(--f-d);font-size:14px}
+      @keyframes pulse{0%{r:4.2;opacity:.35}100%{r:12;opacity:0}}
+      .pulse{animation:pulse 1.8s ease-out infinite}
+    </style>
+    <div class="card money sec" id="moneybox">
+      <div class="mrow">
+        <div><div class="l2">Total ingresado</div><div class="mbig num" id="d-ing">0,00 €</div></div>
+        <div style="text-align:right"><div class="l2">Disponible ahora</div><div class="mbig num" id="d-sal">0,00 €</div></div>
+      </div>
+      <div class="mbar" id="d-bar" aria-hidden="true"></div>
+      <div class="mleg" id="d-leg"></div>
+      <p class="empty" id="d-note" style="margin-top:8px"></p>
+      <details class="dep" id="depbox">
+        <summary class="depsum"><span>+ Ingresar dinero</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="row2" style="margin-top:12px;align-items:end">
+          <div class="fld"><label for="d-amt">Importe ingresado (€)</label><input id="d-amt" type="text" inputmode="decimal" placeholder="20" autocomplete="off"></div>
+          <button type="button" class="btn" id="d-add">Guardar ingreso</button>
+        </div>
+        <p class="empty" id="d-err" role="alert" style="margin-top:8px"></p>
+        <ul class="list" id="d-list"></ul>
+      </details>
+    </div>
     <details class="card addcard" id="addbox">
       <summary class="addsum"><span class="plus">+</span>Añadir apuesta<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
     <form class="add" id="f-mov" style="margin-top:14px">
@@ -178,23 +231,19 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       <button type="button" class="btn alt small hide" id="b-leg">+ Añadir otra cuota</button>
       <p class="empty hide" id="odds-sum" aria-live="polite"></p>
       <div class="fld"><label for="m-note">Nota (opcional)</label><input id="m-note" type="text" placeholder="Barça - Madrid" autocomplete="off"></div>
-      <div class="row2">
-        <button type="button" class="btn" id="b-apostado">+ Apostado</button>
-        <button type="button" class="btn alt" id="b-cobrado">+ Cobrado</button>
-      </div>
+      <button type="button" class="btn" id="b-apostado">Guardar apuesta</button>
       <p class="empty" id="m-err" role="alert"></p>
     </form>
     </details>
-    <details class="card" id="hist" open>
+    <details class="card hist" id="hist" open>
       <summary class="hsum"><h2>Historial <span class="pill num" id="n-hist">0</span></h2><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-      <p class="empty" style="margin:10px 0 4px">Pendientes de marcar: elige si ha sido ganada, perdida o nula. Puedes cambiarlo después.</p>
-      <ul class="list" id="l-pend"></ul><p class="empty" id="l-pend-empty">No tienes apuestas pendientes.</p>
+      <ul class="list" id="l-pend" style="margin-top:6px"></ul>
       <details id="hist-done" style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
         <summary class="hsum"><h3 style="font-size:15px">Ya resueltas <span class="pill num" id="n-done">0</span></h3><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
         <ul class="list" id="l-done"></ul><p class="empty" id="l-done-empty" style="margin-top:8px">Aún no hay apuestas resueltas.</p>
       </details>
     </details>
-    <div class="card chart sec"><h2>Evolución del balance</h2><div id="chart"></div><p class="empty" id="chart-empty">Aparecerá cuando tengas al menos 2 apuestas resueltas.</p></div>
+    <div class="card chart sec"><h2>Evolución del balance</h2><div class="cwrap"><div id="chart"></div><div class="tip" id="tip"></div></div><div class="cchips hide" id="cchips"></div><p class="empty" id="chart-empty">Aparecerá cuando tengas al menos 2 apuestas resueltas.</p></div>
     <div class="card sec"><h2>Rendimiento</h2>
       <div class="perf">
         <div class="ring"><svg viewBox="0 0 104 104" id="ring" aria-hidden="true"></svg><div class="c"><div><b class="num" id="s-win">–</b><br><small>acierto</small></div></div></div>
@@ -431,7 +480,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     var apost=0,cob=0,juego=0,n=0,wins=0,losses=0,oddsSum=0,oddsN=0,stakeSum=0,best=null,worst=null;
     var events=[],months={},tipos={},resolved=[];
     items.forEach(function(it){
-      if(!inPeriod(it.d,p))return;
+      if(it.kind==='dep'||!inPeriod(it.d,p))return;
       if(it.kind==='mov'){
         if(it.t==='a'){apost+=it.v;events.push({t:it.d,v:-it.v})}else{cob+=it.v;events.push({t:it.d,v:it.v})}
         var mk=mkey(it.d);months[mk]=months[mk]||{a:0,c:0};if(it.t==='a')months[mk].a+=it.v;else months[mk].c+=it.v;
@@ -468,6 +517,51 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       tr.appendChild(b);row.appendChild(l);row.appendChild(tr);row.appendChild(v);box.appendChild(row);
     });
   }
+  /* ---------- Ingresos ---------- */
+  function moneyStats(){
+    var I=0,A=0,C=0,J=0,deps=[];
+    items.forEach(function(it){
+      if(it.kind==='dep'){I+=it.v;deps.push(it)}
+      else if(it.kind==='mov'){if(it.t==='a')A+=it.v;else C+=it.v}
+      else if(it.kind==='bet'){if(it.status==='p')J+=it.stake;else{A+=it.stake;C+=(it.ret||0)}}
+    });
+    return {I:r2(I),A:r2(A),C:r2(C),J:r2(J),saldo:r2(I+C-A-J),deps:deps};
+  }
+  function renderMoney(){
+    var m=moneyStats(),lost=Math.max(0,r2(m.A-m.C));
+    $('d-ing').textContent=money(m.I);
+    var sal=$('d-sal');sal.textContent=money(m.saldo);sal.className='mbig num '+(m.saldo<0?'neg':m.saldo>0?'pos':'');
+    var bar=$('d-bar');bar.textContent='';
+    var avail=Math.max(0,m.saldo),total=Math.max(lost+m.J+avail,m.I,1);
+    [[lost,'var(--bad)'],[m.J,'#f0b448'],[avail,'var(--good)']].forEach(function(x){if(x[0]>0){var i=document.createElement('i');i.style.width=(x[0]/total*100)+'%';i.style.background=x[1];bar.appendChild(i)}});
+    var leg=$('d-leg');leg.textContent='';
+    [['var(--bad)','Perdido',lost],['#f0b448','En juego',m.J],['var(--good)','Disponible',avail]].forEach(function(x){
+      var sp=document.createElement('span'),i=document.createElement('i'),t=document.createElement('span'),b=document.createElement('b');
+      i.style.background=x[0];t.textContent=x[1];b.textContent=money(x[2]);sp.appendChild(i);sp.appendChild(t);sp.appendChild(b);leg.appendChild(sp);
+    });
+    var note=$('d-note');
+    if(!m.I&&!m.A&&!m.J)note.textContent='Registra aquí cada vez que metas dinero para saber cuánto has puesto en total.';
+    else if(m.saldo<0)note.textContent='Faltan '+money(-m.saldo)+' por registrar como ingreso.';
+    else note.textContent='';
+    var ul=$('d-list');ul.textContent='';
+    m.deps.sort(function(a,b){return b.d-a.d}).forEach(function(it){
+      var li=document.createElement('li');li.style.cssText='flex-direction:row;align-items:center;gap:10px';
+      var t=document.createElement('div');t.className='t';t.style.cssText='flex:1;min-width:0';
+      var b=document.createElement('b');b.style.fontSize='15px';b.textContent=money(it.v);
+      var sp=document.createElement('span');sp.style.cssText='display:block;font-size:12px;color:var(--mute)';sp.textContent=new Date(it.d).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
+      t.appendChild(b);t.appendChild(sp);
+      var x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Eliminar ingreso');x.textContent='×';x.onclick=function(){remove(it)};
+      li.appendChild(t);li.appendChild(x);ul.appendChild(li);
+    });
+  }
+  $('d-add').onclick=function(){
+    var v=parse($('d-amt').value);
+    if(!(v>0)){$('d-err').textContent='Escribe un importe mayor que 0.';return}
+    $('d-err').textContent='';
+    var d={id:uid(),kind:'dep',v:r2(v),d:Date.now()};
+    put(d);$('d-amt').value='';
+    toast('Ingreso guardado',function(){del(d.id)});
+  };
   function renderResumen(){
     var p=$('period').value,s=stats(p),bal=r2(s.cob-s.apost);
     var b=$('balance');b.textContent=signed(bal);b.className='big num '+cls(bal);
@@ -497,6 +591,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     var trows=Object.keys(s.tipos).map(function(k){var m=s.tipos[k];return {label:k+' · '+m.n,val:r2(m.c-m.a)}});
     bars($('r-tipo'),trows);$('r-tipo-empty').classList.toggle('hide',trows.length>0);
     drawChart(s.events);
+    renderMoney();
     renderCsv();
   }
   function drawRing(w,l,v){
@@ -507,40 +602,87 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     if(tot){var o=0;[['var(--good)',w],['var(--bad)',l],['var(--mute)',v,.55]].forEach(function(x){if(x[1]){var f=x[1]/tot;circ(x[0],f,o,x[2]);o+=f}})}
   }
   function drawChart(ev){
-    var box=$('chart');box.textContent='';
+    var box=$('chart'),tip=$('tip'),chips=$('cchips');box.textContent='';tip.style.opacity='0';
     $('chart-empty').classList.toggle('hide',ev.length>=2);
+    chips.classList.toggle('hide',ev.length<2);
     if(ev.length<2)return;
-    var W=320,H=176,L=6,R=10,T=18,B=20,cum=0,pts=[0].concat(ev.map(function(e){cum+=e.v;return r2(cum)}));
+    var W=320,H=190,L=8,R=12,T=16,B=22,cum=0,pts=[0].concat(ev.map(function(e){cum+=e.v;return r2(cum)}));
+    var times=[null].concat(ev.map(function(e){return e.t}));
     var mn=Math.min.apply(null,pts.concat([0])),mx=Math.max.apply(null,pts.concat([0]));
     if(mx===mn){mx+=1;mn-=1}
-    var pad=(mx-mn)*.08;mx+=pad;mn-=pad;
-    function X(i){return L+(W-L-R)*i/(pts.length-1)}
+    var pad=(mx-mn)*.1;mx+=pad;mn-=pad;
+    var n=pts.length;
+    function X(i){return L+(W-L-R)*i/(n-1)}
     function Y(v){return T+(H-T-B)*(1-(v-mn)/(mx-mn))}
-    var NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
-    svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');svg.setAttribute('aria-label','Evolución del balance acumulado');
-    function mk(n,a,par){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(par||svg).appendChild(e);return e}
-    var last=pts[pts.length-1],col=last>=0?'var(--good)':'var(--bad)';
-    var defs=mk('defs',{}),g=mk('linearGradient',{id:'gr',x1:0,y1:0,x2:0,y2:1},defs);
-    var s1=mk('stop',{offset:'0%'},g);s1.style.stopColor=col;s1.style.stopOpacity='.34';
-    var s2=mk('stop',{offset:'100%'},g);s2.style.stopColor=col;s2.style.stopOpacity='0';
-    var d='',i;for(i=0;i<pts.length;i++)d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(pts[i]).toFixed(1);
-    mk('line',{x1:L,x2:W-R,y1:Y(0),y2:Y(0),'class':'zero'});
-    mk('path',{d:d+'L'+X(pts.length-1).toFixed(1)+' '+Y(0).toFixed(1)+'L'+X(0).toFixed(1)+' '+Y(0).toFixed(1)+'Z',fill:'url(#gr)'});
-    var ln=mk('path',{d:d,'class':'ln'});ln.style.stroke=col;
-    var ex=X(pts.length-1),ey=Y(last);
-    var halo=mk('circle',{cx:ex,cy:ey,r:8});halo.style.fill=col;halo.style.opacity='.2';
-    var dot=mk('circle',{cx:ex,cy:ey,r:4.2});dot.style.fill=col;
-    var t3=mk('text',{x:W-R,y:Math.max(T-4,ey-13),'text-anchor':'end'});t3.textContent=signed(last);t3.style.fontWeight='700';t3.style.fontSize='12px';t3.style.fill=col;
-    var t1=mk('text',{x:L,y:Y(mx-pad)-4});t1.textContent=signed(r2(mx-pad));
-    var t2=mk('text',{x:L,y:H-5});t2.textContent=signed(r2(mn+pad));
+    var Y0=Y(0),NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');svg.setAttribute('aria-label','Evolución del balance acumulado. Desliza el dedo para ver cada punto.');
+    function mk(nm,a,par){var e=document.createElementNS(NS,nm);for(var k in a)e.setAttribute(k,a[k]);(par||svg).appendChild(e);return e}
+    var last=pts[n-1];
+    var defs=mk('defs',{});
+    var gu=mk('linearGradient',{id:'gU',gradientUnits:'userSpaceOnUse',x1:0,y1:Y(mx),x2:0,y2:Y0},defs);
+    var u1=mk('stop',{offset:'0%'},gu);u1.style.stopColor='var(--good)';u1.style.stopOpacity='.45';
+    var u2=mk('stop',{offset:'100%'},gu);u2.style.stopColor='var(--good)';u2.style.stopOpacity='0';
+    var gd=mk('linearGradient',{id:'gD',gradientUnits:'userSpaceOnUse',x1:0,y1:Y0,x2:0,y2:Y(mn)},defs);
+    var d1=mk('stop',{offset:'0%'},gd);d1.style.stopColor='var(--bad)';d1.style.stopOpacity='0';
+    var d2=mk('stop',{offset:'100%'},gd);d2.style.stopColor='var(--bad)';d2.style.stopOpacity='.45';
+    var cu=mk('clipPath',{id:'cU'},defs);mk('rect',{x:0,y:0,width:W,height:Y0},cu);
+    var cd=mk('clipPath',{id:'cD'},defs);mk('rect',{x:0,y:Y0,width:W,height:H-Y0},cd);
+    /* cuadrícula */
+    [mx-pad,(mx-pad)/2,mn+pad,(mn+pad)/2].forEach(function(v){if(Math.abs(Y(v)-Y0)>12){mk('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:'var(--line)','stroke-width':1,'stroke-dasharray':'2 5',opacity:.8})}});
+    var ztxt=mk('text',{x:W-R,y:Y0-5,'text-anchor':'end'});ztxt.textContent='0 €';
+    var d='',i;for(i=0;i<n;i++)d+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(pts[i]).toFixed(1);
+    var area=d+'L'+X(n-1).toFixed(1)+' '+Y0.toFixed(1)+'L'+X(0).toFixed(1)+' '+Y0.toFixed(1)+'Z';
+    mk('path',{d:area,fill:'url(#gU)','clip-path':'url(#cU)'});
+    mk('path',{d:area,fill:'url(#gD)','clip-path':'url(#cD)'});
+    mk('line',{x1:L,x2:W-R,y1:Y0,y2:Y0,stroke:'var(--mute)','stroke-width':1,opacity:.55});
+    var lines=[mk('path',{d:d,fill:'none',stroke:'var(--good)','stroke-width':2.8,'stroke-linejoin':'round','stroke-linecap':'round','clip-path':'url(#cU)'}),
+               mk('path',{d:d,fill:'none',stroke:'var(--bad)','stroke-width':2.8,'stroke-linejoin':'round','stroke-linecap':'round','clip-path':'url(#cD)'})];
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!reduce){
+      lines.forEach(function(l){var len=l.getTotalLength?l.getTotalLength():0;if(!len)return;l.style.strokeDasharray=len;l.style.strokeDashoffset=len;
+        requestAnimationFrame(function(){requestAnimationFrame(function(){l.style.transition='stroke-dashoffset 1s ease-out';l.style.strokeDashoffset='0'})})});
+    }
+    /* punto final y cursor */
+    var col=last>=0?'var(--good)':'var(--bad)';
+    var halo=mk('circle',{cx:X(n-1),cy:Y(last),r:4.2,'class':'pulse'});halo.style.fill=col;
+    var dot=mk('circle',{cx:X(n-1),cy:Y(last),r:4.6,stroke:'var(--card)','stroke-width':2});dot.style.fill=col;
+    var cur=mk('line',{x1:0,x2:0,y1:T-4,y2:H-B+2,stroke:'var(--ink)','stroke-width':1,opacity:0});
+    var cdot=mk('circle',{cx:0,cy:0,r:5.5,stroke:'var(--card)','stroke-width':2.2,opacity:0});
+    /* primera y última fecha */
+    var fmtD=function(t){return new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'})};
+    var ta=mk('text',{x:X(1),y:H-5,'text-anchor':'start'});ta.textContent=fmtD(times[1]);
+    var tb=mk('text',{x:X(n-1),y:H-5,'text-anchor':'end'});tb.textContent=fmtD(times[n-1]);
     box.appendChild(svg);
+    /* tarjetitas: máximo, mínimo, ahora */
+    var maxV=Math.max.apply(null,pts),minV=Math.min.apply(null,pts);
+    chips.textContent='';
+    [['Mejor momento',maxV],['Peor momento',minV],['Ahora',last]].forEach(function(x){
+      var c=el('div','cc'),l=el('div','l2'),v=el('div','v num '+cls(x[1]));l.textContent=x[0];v.textContent=signed(x[1]);c.appendChild(l);c.appendChild(v);chips.appendChild(c);
+    });
+    /* deslizar para ver cada punto */
+    function show(ev2){
+      var rc=svg.getBoundingClientRect();if(!rc.width)return;
+      var fx=(ev2.clientX-rc.left)/rc.width*W,k=Math.round((fx-L)/(W-L-R)*(n-1));k=Math.max(0,Math.min(n-1,k));
+      var cx=X(k),cy=Y(pts[k]),c2=pts[k]>=0?'var(--good)':'var(--bad)';
+      cur.setAttribute('x1',cx);cur.setAttribute('x2',cx);cur.setAttribute('opacity',.35);
+      cdot.setAttribute('cx',cx);cdot.setAttribute('cy',cy);cdot.setAttribute('opacity',1);cdot.style.fill=c2;
+      tip.textContent='';
+      var b1=document.createElement('b');b1.textContent=signed(pts[k]);
+      var s1=document.createElement('span');s1.textContent=k===0?'Inicio':fmtD(times[k])+' · '+signed(r2(pts[k]-pts[k-1]));
+      tip.appendChild(b1);tip.appendChild(s1);
+      var pc=Math.max(16,Math.min(84,cx/W*100));tip.style.left=pc+'%';tip.style.opacity='1';
+    }
+    function hide(){cur.setAttribute('opacity',0);cdot.setAttribute('opacity',0);tip.style.opacity='0'}
+    svg.addEventListener('pointerdown',show);svg.addEventListener('pointermove',show);
+    svg.addEventListener('pointerleave',hide);svg.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')setTimeout(hide,1400)});
   }
   function renderCsv(){
     var rows=['Fecha\tTipo\tDescripción\tImporte\tCuota\tResultado\tDevuelto\tBeneficio'];
     var st={p:'Pendiente',w:'Ganada',l:'Perdida',v:'Nula',c:'Cashout'};
     items.slice().sort(function(a,b){return a.d-b.d}).forEach(function(it){
       var f=new Date(it.d).toLocaleDateString('es-ES');
-      if(it.kind==='mov'){rows.push([f,'Movimiento',(it.desc||'').replace(/\t/g,' '),it.t==='a'?it.v:'','','',it.t==='c'?it.v:'',it.t==='a'?-it.v:it.v].join('\t'))}
+      if(it.kind==='dep'){rows.push([f,'Ingreso',(it.desc||'').replace(/\t/g,' '),it.v,'','','',''].join('\t'))}
+      else if(it.kind==='mov'){rows.push([f,'Movimiento',(it.desc||'').replace(/\t/g,' '),it.t==='a'?it.v:'','','',it.t==='c'?it.v:'',it.t==='a'?-it.v:it.v].join('\t'))}
       else rows.push([f,it.tipo||'',(it.desc||'').replace(/\t/g,' '),it.stake,it.odds,st[it.status]||'',it.status==='p'?'':(it.ret||0),it.status==='p'?'':betNet(it)].join('\t'));
     });
     $('csv').value=rows.join('\n');
@@ -625,7 +767,6 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     $('m-amt').value='';$('m-note').value='';legVals=[''];buildLegs();
   }
   $('b-apostado').onclick=function(){addMov('a')};
-  $('b-cobrado').onclick=function(){addMov('c')};
   buildLegs();
   $('f-mov').addEventListener('submit',function(e){e.preventDefault()});
 
@@ -642,20 +783,30 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
   }
   function renderLists(){
     var ld=$('l-done'),lp=$('l-pend');ld.textContent='';lp.textContent='';
-    var all=items.slice().sort(function(a,b){return b.d-a.d});
+    var all=items.filter(function(i){return i.kind!=='dep'}).sort(function(a,b){return b.d-a.d});
     var stl={p:'Pendiente',w:'Ganada',l:'Perdida',v:'Nula',c:'Cashout'};
     all.slice(0,150).forEach(function(it){
+      var pend=it.kind==='bet'&&it.status==='p';
       var li=document.createElement('li'),top=document.createElement('div');top.className='li-top';
-      var t=document.createElement('div');t.className='t';var b=document.createElement('b');b.textContent=title(it);
-      if(it.kind==='bet'){var pl=document.createElement('span');pl.className='pill '+(it.status==='w'?'pos':it.status==='l'?'neg':'');pl.textContent=stl[it.status]||'';b.appendChild(pl)}
-      var sp=document.createElement('span');sp.textContent=sub(it)+(it.kind==='bet'&&it.status==='p'?' · posible cobro '+money(r2(it.stake*it.odds)):'');t.appendChild(b);t.appendChild(sp);
-      top.appendChild(t);
-      if(!(it.kind==='bet'&&it.status==='p')){
+      var t=document.createElement('div');t.className='t';var b=document.createElement('b');
+      if(pend){b.textContent=it.desc||it.tipo||'Apuesta';if(it.tipo==='Combinada'){var cp=document.createElement('span');cp.className='pill';cp.textContent='Combinada';b.appendChild(cp)}t.appendChild(b);top.appendChild(t)}
+      else{
+        b.textContent=title(it);
+        if(it.kind==='bet'){var pl=document.createElement('span');pl.className='pill '+(it.status==='w'?'pos':it.status==='l'?'neg':'');pl.textContent=stl[it.status]||'';b.appendChild(pl)}
+        var sp=document.createElement('span');sp.textContent=sub(it);t.appendChild(b);t.appendChild(sp);top.appendChild(t);
         var net=it.kind==='mov'?(it.t==='a'?-it.v:it.v):betNet(it);
         var a=document.createElement('span');a.className='amt num '+cls(net);a.textContent=signed(net);top.appendChild(a);
       }
       var x=document.createElement('button');x.className='x';x.setAttribute('aria-label','Eliminar');x.textContent='×';x.onclick=function(){remove(it)};
       top.appendChild(x);li.appendChild(top);
+      if(pend){
+        var tr=document.createElement('div');tr.className='trio';
+        function cell(l,v,extra){var c=document.createElement('div'),a1=document.createElement('div'),a2=document.createElement('div');a1.className='l2';a1.textContent=l;a2.className='v num';a2.textContent=v;if(extra){var sm=document.createElement('small');sm.textContent=extra;a2.appendChild(sm)}c.appendChild(a1);c.appendChild(a2);tr.appendChild(c)}
+        cell('Apostado',money(it.stake));
+        cell('Cuota',fmtN.format(it.odds),it.legs&&it.legs.length?it.legs.map(function(o){return fmtN.format(o)}).join(' × '):'');
+        cell('Posible ganancia',money(r2(it.stake*it.odds)));
+        li.appendChild(tr);
+      }
       if(it.kind==='bet'){
         var acts=document.createElement('div');acts.className='acts';
         function ab(label,cn,st,ret){
@@ -671,10 +822,10 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
         ab('Nula','alt','v',it.stake);
         li.appendChild(acts);
       }
-      (it.kind==='bet'&&it.status==='p'?lp:ld).appendChild(li);
+      (pend?lp:ld).appendChild(li);
     });
     var np=all.filter(function(i){return i.kind==='bet'&&i.status==='p'}).length;
-    $('l-pend-empty').classList.toggle('hide',np>0);
+    $('hist').classList.toggle('has-pend',np>0);
     $('l-done-empty').classList.toggle('hide',all.length-np>0);
     $('n-hist').textContent=np;$('n-done').textContent=all.length-np;
   }
