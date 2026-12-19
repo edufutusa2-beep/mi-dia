@@ -63,6 +63,29 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
 .login h2{font-size:22px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5}
 .toast button{border:0;background:transparent;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+
+.wrap{gap:10px;padding-top:calc(10px + env(safe-area-inset-top))}
+.view{gap:10px}
+.card{padding:12px;border-radius:18px}
+.top h1{font-size:20px}
+.tabs{padding:3px;border-radius:11px}
+.tabs button{padding:8px 4px;font-size:15px}
+.hero{padding:14px!important}
+.hero .big{font-size:44px!important;margin:6px 0 2px!important}
+.hero .sub{font-size:12px!important}
+.chips{margin-top:10px!important;gap:6px!important}
+.chip{padding:7px 9px!important;border-radius:12px!important}
+.chip .v{font-size:15px!important}
+.jpill{margin-top:0!important;font-size:12px!important;padding:3px 10px!important;flex:none}
+.subrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.addsum{padding:11px 14px!important;font-size:15px!important}
+.addcard form{padding:0 14px 14px!important}
+.sec h2,.card h2{font-size:15px}
+.sec h2{margin-bottom:8px!important}
+.list li{padding:9px 0!important;gap:6px!important}
+.trio>div{padding:6px 8px!important}
+.trio .v{font-size:14px!important}
+.fld input,.fld select{padding:10px!important}
 </style>
 <div class="wrap">
   <div class="top"><h1>Control de apuestas</h1><span class="sync" id="sync" role="status">Conectando…</span></div>
@@ -132,7 +155,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       .addsum .chev{margin-left:auto;color:var(--accent-ink);opacity:.8}
       .addcard[open]>.addsum .chev{transform:rotate(180deg)}
       .addcard form{padding:0 16px 16px}
-      .sec h2{font-size:17px;margin-bottom:12px}
+      .sec h2{font-size:15px;margin-bottom:8px}
       .perf{display:flex;align-items:center;gap:16px}
       .ring{position:relative;flex:none;width:104px;height:104px}
       .ring svg{width:104px;height:104px;transform:rotate(-90deg)}
@@ -166,13 +189,12 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       <div class="head"><span class="l">Balance</span>
         <select id="period" aria-label="Periodo"><option value="todo">Todo</option><option value="mes">Este mes</option><option value="30d">Últimos 30 días</option><option value="anio">Este año</option></select></div>
       <span class="big num" id="balance">0,00 €</span>
-      <div class="sub" id="bal-sub">Cobrado menos apostado</div>
+      <div class="sub subrow"><span id="bal-sub">Cobrado menos apostado</span><span class="jpill hide" id="t-juego"></span></div>
       <div class="chips">
         <div class="chip"><div class="l2">Apostado</div><div class="v num" id="t-apostado">0,00 €</div></div>
         <div class="chip"><div class="l2">Cobrado</div><div class="v num" id="t-cobrado">0,00 €</div></div>
         <div class="chip"><div class="l2">Rentabilidad</div><div class="v num" id="t-roi">0 %</div></div>
       </div>
-      <span class="jpill hide" id="t-juego"></span>
     </div>
     <style>
       .money .mrow{display:flex;justify-content:space-between;gap:12px}
@@ -192,31 +214,82 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
       .cc{background:var(--bg);border-radius:14px;padding:9px 10px;min-width:0}
       .cc .l2{font-size:11px;color:var(--mute)}
       .cc .v{font-family:var(--f-d);font-weight:700;font-size:15px;white-space:nowrap}
-      .cwrap{position:relative;padding-top:28px}
+      .cwrap{position:relative;padding-top:16px}
       .cwrap .tip{top:0}
       .cwrap svg{touch-action:pan-y;cursor:crosshair}
       .tip{position:absolute;top:0;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:5px 9px;font-size:12px;line-height:1.25;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .12s;text-align:center}
       .tip b{display:block;font-family:var(--f-d);font-size:14px}
+      /* ---- compacto ---- */
+      .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .mini{padding:11px 12px;display:flex;flex-direction:column;min-width:0}
+      .mini .l2{font-size:11px;color:var(--mute)}
+      .mini .mh{display:flex;align-items:center;justify-content:space-between;gap:6px}
+      .mini-btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:99px;font-size:11px;font-weight:700;padding:3px 9px;cursor:pointer}
+      .money .mbig{font-size:21px;margin-top:1px}
+      .money .mmid{font-family:var(--f-d);font-weight:700;font-size:17px;line-height:1.1}
+      .money .mbar{height:9px;margin:9px 0 6px}
+      .money .mleg{gap:6px;font-size:10.5px;flex-wrap:nowrap}
+      .money .mleg span{gap:4px}
+      .pr{display:flex;align-items:center;gap:8px;margin-top:4px}
+      .pr .ring,.pr .ring svg{width:62px;height:62px}
+      .pr .ring .c b{font-size:15px}
+      .pr .legend{gap:2px;font-size:12px}
+      .pr .legend span{gap:5px}
+      .pr .legend i{width:8px;height:8px}
+      .pr .legend b{margin-left:0;font-size:13px}
+      .pr .legend em{font-style:normal;font-size:10px;color:var(--mute)}
+      .perfbox .dots,#perfbox .dots{margin-top:8px;gap:4px}
+      #perfbox .dot{width:11px;height:11px}
+      #perfbox .dots .l2{display:none}
+      .warnline{color:var(--bad);margin-top:-2px}
+      .empty:empty{display:none}
+      .kpis4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px}
+      .kpis4 .kpi{background:transparent;padding:2px 4px;text-align:center}
+      .kpis4 .kpi .v{font-size:14px}
+      .seghead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+      .seghead h2{margin:0!important}
+      .seg2{display:flex;background:var(--bg);border-radius:99px;padding:3px}
+      .seg2 button{border:0;background:transparent;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer}
+      .seg2 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+      .brow{padding:4px 0}
+      .cchips{gap:6px;margin-top:6px}
+      .cc{padding:6px 8px;border-radius:12px}
+      .cc .v{font-size:14px}
       @keyframes pulse{0%{r:4.2;opacity:.35}100%{r:12;opacity:0}}
       .pulse{animation:pulse 1.8s ease-out infinite}
     </style>
-    <div class="card money sec" id="moneybox">
-      <div class="mrow">
-        <div><div class="l2">Total ingresado</div><div class="mbig num" id="d-ing">0,00 €</div></div>
-        <div style="text-align:right"><div class="l2">Disponible ahora</div><div class="mbig num" id="d-sal">0,00 €</div></div>
+    <div class="grid2">
+      <div class="card mini money" id="moneybox">
+        <div class="mh"><span class="l2">Ingresado</span><button type="button" class="mini-btn" id="d-toggle" aria-expanded="false">+ Ingresar</button></div>
+        <div class="mbig num" id="d-ing">0,00 €</div>
+        <div class="l2" style="margin-top:6px">Disponible</div>
+        <div class="mmid num" id="d-sal">0,00 €</div>
+        <div class="mbar" id="d-bar" aria-hidden="true"></div>
+        <div class="mleg" id="d-leg"></div>
       </div>
-      <div class="mbar" id="d-bar" aria-hidden="true"></div>
-      <div class="mleg" id="d-leg"></div>
-      <p class="empty" id="d-note" style="margin-top:8px"></p>
-      <details class="dep" id="depbox">
-        <summary class="depsum"><span>+ Ingresar dinero</span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div class="row2" style="margin-top:12px;align-items:end">
-          <div class="fld"><label for="d-amt">Importe ingresado (€)</label><input id="d-amt" type="text" inputmode="decimal" placeholder="20" autocomplete="off"></div>
-          <button type="button" class="btn" id="d-add">Guardar ingreso</button>
+      <div class="card mini" id="perfbox">
+        <div class="l2">Acierto</div>
+        <div class="pr">
+          <div class="ring"><svg viewBox="0 0 104 104" id="ring" aria-hidden="true"></svg><div class="c"><b class="num" id="s-win">–</b></div></div>
+          <div class="legend">
+            <span><i style="background:var(--good)"></i><b id="s-w">0</b><em>ganadas</em></span>
+            <span><i style="background:var(--bad)"></i><b id="s-l">0</b><em>perdidas</em></span>
+            <span><i style="background:var(--mute);opacity:.55"></i><b id="s-v">0</b><em>nulas</em></span>
+          </div>
         </div>
-        <p class="empty" id="d-err" role="alert" style="margin-top:8px"></p>
-        <ul class="list" id="d-list"></ul>
-      </details>
+        <div class="dots" id="dots"></div>
+        <div class="l2" style="margin-top:6px"><span id="s-n">0</span> resueltas · racha <b id="s-streak">–</b></div>
+      </div>
+    </div>
+    <p class="empty warnline" id="d-note"></p>
+    <div class="card hide" id="d-panel">
+      <div class="row2" style="align-items:end">
+        <div class="fld"><label for="d-amt">Importe ingresado (€)</label><input id="d-amt" type="text" inputmode="decimal" placeholder="20" autocomplete="off"></div>
+        <button type="button" class="btn" id="d-add">Guardar ingreso</button>
+      </div>
+      <p class="empty" id="d-err" role="alert" style="margin-top:6px"></p>
+      <p class="empty" style="margin-top:6px">Barra: rojo perdido · naranja en juego · verde disponible.</p>
+      <ul class="list" id="d-list"></ul>
     </div>
     <details class="card addcard" id="addbox">
       <summary class="addsum"><span class="plus">+</span>Añadir apuesta<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -243,28 +316,16 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
         <ul class="list" id="l-done"></ul><p class="empty" id="l-done-empty" style="margin-top:8px">Aún no hay apuestas resueltas.</p>
       </details>
     </details>
-    <div class="card chart sec"><h2>Evolución del balance</h2><div class="cwrap"><div id="chart"></div><div class="tip" id="tip"></div></div><div class="cchips hide" id="cchips"></div><p class="empty" id="chart-empty">Aparecerá cuando tengas al menos 2 apuestas resueltas.</p></div>
-    <div class="card sec"><h2>Rendimiento</h2>
-      <div class="perf">
-        <div class="ring"><svg viewBox="0 0 104 104" id="ring" aria-hidden="true"></svg><div class="c"><div><b class="num" id="s-win">–</b><br><small>acierto</small></div></div></div>
-        <div class="legend">
-          <span><i style="background:var(--good)"></i>Ganadas<b id="s-w">0</b></span>
-          <span><i style="background:var(--bad)"></i>Perdidas<b id="s-l">0</b></span>
-          <span><i style="background:var(--mute);opacity:.55"></i>Nulas<b id="s-v">0</b></span>
-        </div>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><div class="l2">Cuota media</div><div class="v num" id="s-odds">–</div></div>
-        <div class="kpi"><div class="l2">Importe medio</div><div class="v num" id="s-stake">–</div></div>
-        <div class="kpi"><div class="l2">Racha</div><div class="v num" id="s-streak">–</div></div>
-        <div class="kpi"><div class="l2">Mejor</div><div class="v num pos" id="s-best">–</div></div>
-        <div class="kpi"><div class="l2">Peor</div><div class="v num neg" id="s-worst">–</div></div>
-        <div class="kpi"><div class="l2">Resueltas</div><div class="v num" id="s-n">0</div></div>
-      </div>
-      <div class="dots" id="dots"></div>
+    <div class="card chart sec"><div class="seghead"><h2>Evolución del balance</h2><b class="num" id="c-now"></b></div><div class="cwrap"><div id="chart"></div><div class="tip" id="tip"></div></div><p class="empty" id="chart-empty">Aparecerá cuando tengas al menos 2 apuestas resueltas.</p></div>
+    <div class="card sec kpis4">
+      <div class="kpi"><div class="l2">Cuota media</div><div class="v num" id="s-odds">–</div></div>
+      <div class="kpi"><div class="l2">Importe medio</div><div class="v num" id="s-stake">–</div></div>
+      <div class="kpi"><div class="l2">Mejor apuesta</div><div class="v num pos" id="s-best">–</div></div>
+      <div class="kpi"><div class="l2">Peor apuesta</div><div class="v num neg" id="s-worst">–</div></div>
     </div>
-    <div class="card sec"><h2>Por mes</h2><div id="r-month"></div><p class="empty" id="r-month-empty">Sin datos todavía.</p></div>
-    <div class="card sec"><h2>Por tipo de apuesta</h2><div id="r-tipo"></div><p class="empty" id="r-tipo-empty">Sin datos todavía.</p></div>
+    <div class="card sec"><div class="seghead"><h2>Resultados por</h2><div class="seg2" role="group"><button type="button" id="rt-mes" aria-pressed="true">Mes</button><button type="button" id="rt-tipo" aria-pressed="false">Tipo</button></div></div>
+      <div id="r-month"></div><p class="empty" id="r-month-empty">Sin datos todavía.</p>
+      <div id="r-tipo" class="hide"></div><p class="empty hide" id="r-tipo-empty">Sin datos todavía.</p></div>
     <div class="card"><details><summary>Exportar y reiniciar</summary>
       <p class="empty" style="margin-top:8px">Copia el texto y pégalo en Excel o Google Sheets (cada campo va separado por tabulador).</p>
       <textarea id="csv" aria-label="Datos exportados" readonly></textarea>
@@ -536,8 +597,8 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     [[lost,'var(--bad)'],[m.J,'#f0b448'],[avail,'var(--good)']].forEach(function(x){if(x[0]>0){var i=document.createElement('i');i.style.width=(x[0]/total*100)+'%';i.style.background=x[1];bar.appendChild(i)}});
     var leg=$('d-leg');leg.textContent='';
     [['var(--bad)','Perdido',lost],['#f0b448','En juego',m.J],['var(--good)','Disponible',avail]].forEach(function(x){
-      var sp=document.createElement('span'),i=document.createElement('i'),t=document.createElement('span'),b=document.createElement('b');
-      i.style.background=x[0];t.textContent=x[1];b.textContent=money(x[2]);sp.appendChild(i);sp.appendChild(t);sp.appendChild(b);leg.appendChild(sp);
+      var sp=document.createElement('span'),i=document.createElement('i'),b=document.createElement('b');
+      i.style.background=x[0];b.textContent=x[2].toLocaleString('es-ES',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';sp.title=x[1]+': '+money(x[2]);sp.appendChild(i);sp.appendChild(b);leg.appendChild(sp);
     });
     var note=$('d-note');
     if(!m.I&&!m.A&&!m.J)note.textContent='Registra aquí cada vez que metas dinero para saber cuánto has puesto en total.';
@@ -561,6 +622,20 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     var d={id:uid(),kind:'dep',v:r2(v),d:Date.now()};
     put(d);$('d-amt').value='';
     toast('Ingreso guardado',function(){del(d.id)});
+  };
+  var segSel='mes',hasMonth=false,hasTipo=false;
+  function updSeg(){
+    var m=segSel==='mes';
+    $('rt-mes').setAttribute('aria-pressed',String(m));$('rt-tipo').setAttribute('aria-pressed',String(!m));
+    $('r-month').classList.toggle('hide',!m);$('r-tipo').classList.toggle('hide',m);
+    $('r-month-empty').classList.toggle('hide',!m||hasMonth);$('r-tipo-empty').classList.toggle('hide',m||hasTipo);
+  }
+  $('rt-mes').onclick=function(){segSel='mes';updSeg()};
+  $('rt-tipo').onclick=function(){segSel='tipo';updSeg()};
+  $('d-toggle').onclick=function(){
+    var pn=$('d-panel'),open=pn.classList.contains('hide');
+    pn.classList.toggle('hide',!open);this.setAttribute('aria-expanded',String(open));this.textContent=open?'Cerrar':'+ Ingresar';
+    if(open)$('d-amt').focus();
   };
   function renderResumen(){
     var p=$('period').value,s=stats(p),bal=r2(s.cob-s.apost);
@@ -586,10 +661,10 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     /* meses */
     var keys=Object.keys(s.months).sort().reverse().slice(0,6),rows=[];
     keys.forEach(function(k){var m=s.months[k],pt=k.split('-'),lab=new Date(+pt[0],+pt[1]-1,1).toLocaleDateString('es-ES',{month:'short',year:'2-digit'});rows.push({label:lab,val:r2(m.c-m.a)})});
-    bars($('r-month'),rows);$('r-month-empty').classList.toggle('hide',rows.length>0);
+    bars($('r-month'),rows);hasMonth=rows.length>0;
     /* tipos */
     var trows=Object.keys(s.tipos).map(function(k){var m=s.tipos[k];return {label:k+' · '+m.n,val:r2(m.c-m.a)}});
-    bars($('r-tipo'),trows);$('r-tipo-empty').classList.toggle('hide',trows.length>0);
+    bars($('r-tipo'),trows);hasTipo=trows.length>0;updSeg();
     drawChart(s.events);
     renderMoney();
     renderCsv();
@@ -602,11 +677,10 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     if(tot){var o=0;[['var(--good)',w],['var(--bad)',l],['var(--mute)',v,.55]].forEach(function(x){if(x[1]){var f=x[1]/tot;circ(x[0],f,o,x[2]);o+=f}})}
   }
   function drawChart(ev){
-    var box=$('chart'),tip=$('tip'),chips=$('cchips');box.textContent='';tip.style.opacity='0';
+    var box=$('chart'),tip=$('tip'),cn=$('c-now');box.textContent='';tip.style.opacity='0';cn.textContent='';
     $('chart-empty').classList.toggle('hide',ev.length>=2);
-    chips.classList.toggle('hide',ev.length<2);
     if(ev.length<2)return;
-    var W=320,H=190,L=8,R=12,T=16,B=22,cum=0,pts=[0].concat(ev.map(function(e){cum+=e.v;return r2(cum)}));
+    var W=320,H=140,L=8,R=12,T=8,B=20,cum=0,pts=[0].concat(ev.map(function(e){cum+=e.v;return r2(cum)}));
     var times=[null].concat(ev.map(function(e){return e.t}));
     var mn=Math.min.apply(null,pts.concat([0])),mx=Math.max.apply(null,pts.concat([0]));
     if(mx===mn){mx+=1;mn-=1}
@@ -653,12 +727,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;padding:10px;border:1px soli
     var ta=mk('text',{x:X(1),y:H-5,'text-anchor':'start'});ta.textContent=fmtD(times[1]);
     var tb=mk('text',{x:X(n-1),y:H-5,'text-anchor':'end'});tb.textContent=fmtD(times[n-1]);
     box.appendChild(svg);
-    /* tarjetitas: máximo, mínimo, ahora */
-    var maxV=Math.max.apply(null,pts),minV=Math.min.apply(null,pts);
-    chips.textContent='';
-    [['Mejor momento',maxV],['Peor momento',minV],['Ahora',last]].forEach(function(x){
-      var c=el('div','cc'),l=el('div','l2'),v=el('div','v num '+cls(x[1]));l.textContent=x[0];v.textContent=signed(x[1]);c.appendChild(l);c.appendChild(v);chips.appendChild(c);
-    });
+    cn.textContent=signed(last);cn.className='num '+cls(last);
     /* deslizar para ver cada punto */
     function show(ev2){
       var rc=svg.getBoundingClientRect();if(!rc.width)return;
